@@ -144,6 +144,13 @@
         if (revealing) return;
         revealing = true;
         localStorage.setItem(SEEN_KEY, '1');
+        // Targets that are not anchors are separate pages — no handoff to play,
+        // the destination speaks for itself.
+        if (target && target.charAt(0) !== '#') {
+            addMessage(dict.leaving, 'system');
+            setTimeout(function () { window.location.href = target; }, 900);
+            return;
+        }
         // Play the handoff lines, then dissolve into the landing.
         dict.handoff.forEach(function (line, i) {
             setTimeout(function () { addMessage(line, 'system'); }, i * 550);

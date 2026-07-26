@@ -1383,6 +1383,601 @@ section {
     }
 }
 
+/* ---- game page ---- */
+
+/* Clears the shared fixed navbar. */
+.game-shell {
+    padding-top: 100px;
+}
+
+/* The game page keeps the shared navbar, but trades the section links for a
+   single way back — nothing else on that page is worth navigating to. */
+.game-nav-home {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 15px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    transition: border-color 0.18s ease, color 0.18s ease;
+}
+
+.game-nav-home:hover,
+.game-nav-home:focus-visible {
+    border-color: var(--muted);
+    color: var(--ink);
+}
+
+.game-hero {
+    padding: 36px 40px;
+}
+
+.game-hero h1 {
+    font-size: clamp(2rem, 4vw, 3.2rem);
+}
+
+.game-stage {
+    margin-top: 18px;
+}
+
+.game-running .game-hero {
+    padding: 20px 40px;
+}
+
+.game-running .game-hero .section-kicker,
+.game-running .game-hero p:last-child {
+    display: none;
+}
+
+.game-running .game-hero h1 {
+    margin: 0;
+    font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+}
+
+.game-panel {
+    padding: 34px 40px 38px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--paper);
+    box-shadow: var(--shadow);
+}
+
+.game-rules {
+    margin: 0 0 26px;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 12px;
+}
+
+.game-rules li {
+    position: relative;
+    padding-left: 26px;
+    color: var(--muted);
+    font-size: 0.96rem;
+    line-height: 1.55;
+}
+
+.game-rules li::before {
+    content: "";
+    position: absolute;
+    top: 0.62em;
+    left: 6px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+}
+
+.game-best {
+    margin: 0 0 20px;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.game-best strong {
+    color: var(--ink);
+}
+
+.game-board {
+    display: grid;
+    gap: 18px;
+}
+
+.game-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.game-status + .game-meters {
+    margin-top: 14px;
+}
+
+.game-project {
+    margin: 0;
+    display: grid;
+    gap: 3px;
+}
+
+.game-project span {
+    color: var(--muted);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.game-project strong {
+    font-family: var(--display);
+    font-size: 1.12rem;
+    line-height: 1.25;
+}
+
+/* Project, timeline and meters live in one panel — loose text sitting straight
+   on the page background between two cards read as unstyled. */
+.game-hud {
+    padding: 16px 20px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--paper);
+}
+
+.game-days {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.game-days__label {
+    margin-right: 4px;
+    color: var(--muted);
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.game-day-cell {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    color: var(--muted);
+    font-size: 0.74rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+.game-day-cell.is-done {
+    border-color: transparent;
+    background: var(--green);
+    color: #fff;
+    opacity: 0.42;
+}
+
+.game-day-cell.is-now {
+    border-color: transparent;
+    background: var(--green);
+    color: #fff;
+    font-weight: 800;
+    box-shadow: 0 0 0 3px rgba(20, 106, 67, 0.22);
+}
+
+.game-meters {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+}
+
+.game-meter__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 0.82rem;
+}
+
+.game-meter__head span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.game-meter__name {
+    font-weight: inherit;
+}
+
+.game-meter__head strong {
+    font-variant-numeric: tabular-nums;
+}
+
+.game-meter__track {
+    height: 7px;
+    border-radius: 999px;
+    background: var(--field);
+    overflow: hidden;
+}
+
+.game-meter__track i {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--green);
+    transition: width 0.45s ease;
+}
+
+.game-meter--low .game-meter__head strong,
+.game-meter--low .game-meter__head span {
+    color: var(--amber);
+}
+
+.game-meter--low .game-meter__track i {
+    background: var(--amber);
+}
+
+.game-card {
+    padding: 30px 34px 26px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--paper);
+    box-shadow: var(--shadow);
+}
+
+.game-card h2 {
+    margin-bottom: 14px;
+    font-size: clamp(1.6rem, 3.2vw, 2.35rem);
+}
+
+.game-card__text {
+    max-width: 62ch;
+    margin: 0;
+    color: var(--muted);
+    font-size: 1.12rem;
+    line-height: 1.62;
+}
+
+.game-card--ai {
+    border-color: var(--green);
+}
+
+.game-ai-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0 0 14px;
+    color: var(--green);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.game-quote {
+    max-width: 66ch;
+    margin: 0;
+    padding-left: 18px;
+    border-left: 3px solid var(--line);
+    font-family: var(--display);
+    font-size: clamp(1.1rem, 2.4vw, 1.4rem);
+    line-height: 1.45;
+}
+
+.game-options {
+    display: grid;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.game-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    padding: 15px 18px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--soft);
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.18s ease, transform 0.18s ease, background 0.18s ease;
+}
+
+.game-option:hover,
+.game-option:focus-visible {
+    border-color: var(--green);
+    background: var(--field);
+    transform: translateX(3px);
+}
+
+.game-option__label {
+    font-weight: 600;
+    font-size: 1.06rem;
+    line-height: 1.4;
+}
+
+.game-debt {
+    margin-left: 8px;
+    color: var(--amber);
+    font-weight: 800;
+}
+
+.game-option__costs {
+    display: inline-flex;
+    flex-shrink: 0;
+    gap: 6px;
+}
+
+.game-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--field);
+    color: var(--muted);
+    font-size: 0.74rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.game-chip i {
+    font-size: 0.7em;
+    opacity: 0.75;
+}
+
+.game-chip--up {
+    color: var(--green);
+}
+
+:root[data-theme="dark"] .game-chip--up {
+    color: #5fbf8e;
+}
+
+.game-result {
+    margin-top: 24px;
+    padding: 20px 22px;
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--muted);
+    border-radius: var(--radius);
+    background: var(--soft);
+}
+
+.game-result p {
+    max-width: 62ch;
+    margin: 0 0 18px;
+    font-size: 1.1rem;
+    line-height: 1.6;
+}
+
+.game-result--good {
+    border-left-color: var(--green);
+}
+
+.game-result--bad {
+    border-left-color: var(--amber);
+}
+
+.game-shipnow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.game-shipnow__btn {
+    padding: 8px 14px;
+    border: 1px dashed var(--line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: color 0.18s ease, border-color 0.18s ease;
+}
+
+.game-shipnow__btn:hover,
+.game-shipnow__btn:focus-visible {
+    color: var(--ink);
+    border-color: var(--muted);
+}
+
+.game-shipnow span {
+    color: var(--muted);
+    font-size: 0.8rem;
+}
+
+.game-ending h2 {
+    max-width: 26ch;
+    margin-bottom: 16px;
+    font-size: clamp(1.35rem, 2.6vw, 1.9rem);
+}
+
+.game-rank {
+    margin: 0 0 14px;
+    font-family: var(--display);
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    color: var(--green);
+    line-height: 1.1;
+}
+
+.game-ending__text {
+    max-width: 68ch;
+    margin: 0 0 26px;
+    color: var(--muted);
+    line-height: 1.65;
+}
+
+.game-ending .game-hud {
+    margin-bottom: 24px;
+}
+
+.game-reveal {
+    margin-bottom: 26px;
+    padding: 22px 24px;
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--green);
+    border-radius: var(--radius);
+    background: var(--soft);
+}
+
+.game-reveal__lead {
+    margin: 0 0 10px;
+    color: var(--green);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.game-reveal h3 {
+    margin-bottom: 8px;
+    font-size: 1.15rem;
+}
+
+.game-reveal p {
+    max-width: 68ch;
+    margin: 0;
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.game-ending__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+:root[data-theme="dark"] .game-rank,
+:root[data-theme="dark"] .game-ai-tag,
+:root[data-theme="dark"] .game-reveal__lead {
+    color: #5fbf8e;
+}
+
+@media (max-width: 720px) {
+    .game-hero,
+    .game-panel {
+        padding: 26px 22px 30px;
+    }
+
+    .game-card {
+        padding: 20px 18px;
+    }
+
+    .game-card h2 {
+        margin-bottom: 10px;
+    }
+
+    .game-card__text {
+        font-size: 1.04rem;
+        line-height: 1.5;
+    }
+
+    .game-board {
+        gap: 14px;
+    }
+
+    .game-options {
+        margin-top: 18px;
+    }
+
+    .game-option {
+        padding: 13px 15px;
+    }
+
+    .game-shell {
+        padding-top: 88px;
+    }
+
+    .game-hud {
+        padding: 14px 16px;
+    }
+
+    .game-days {
+        gap: 3px;
+    }
+
+    .game-day-cell {
+        width: 22px;
+        height: 22px;
+        font-size: 0.68rem;
+    }
+
+    /* Phone screens: the board has to be playable without scrolling, so once a
+       run is on, the page title folds away and the HUD shrinks to miniatures —
+       meters become icon + percentage side by side instead of labelled rows. */
+    .game-running .game-hero {
+        display: none;
+    }
+
+    .game-running .game-project span {
+        display: none;
+    }
+
+    .game-project {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .game-project strong {
+        overflow: hidden;
+        font-size: 1rem;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .game-meters {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+    }
+
+    .game-meter__name {
+        display: none;
+    }
+
+    .game-meter__head {
+        margin-bottom: 6px;
+        font-size: 0.8rem;
+    }
+
+    /* Wrap instead of always stacking: short labels keep their chips on the same
+       row, which is worth ~30px per option on a phone. */
+    .game-option {
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 12px;
+    }
+
+    .game-option__label {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .game-option:hover,
+    .game-option:focus-visible {
+        transform: none;
+    }
+
+    .game-status {
+        align-items: flex-start;
+        gap: 10px;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,

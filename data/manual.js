@@ -7,6 +7,7 @@ window.MANUAL = {
             en: 'AmneziaVPN Deployment Note | Sergey Aktush'
         },
         back: { ru: 'На главную', en: 'Back to main page' },
+        game: { ru: 'Игра', en: 'Game' },
         kicker: { ru: 'Скрытая техническая памятка', en: 'Hidden Technical Note' },
         title: { ru: 'Памятка по развёртыванию AmneziaVPN', en: 'AmneziaVPN Deployment Manual' },
         intro: {

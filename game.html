@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Симулятор спринта | Сергей Блашкевич</title>
+    <meta name="description" content="Sprint Simulator: ten days, three resources, one project to ship. A small browser game by Sergei Blashkevich.">
+    <link rel="canonical" href="https://saktush.github.io/game.html">
+
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://saktush.github.io/game.html">
+    <meta property="og:title" content="Sprint Simulator | Sergei Blashkevich">
+    <meta property="og:description" content="Ten days, three resources, one project to ship. Can you get it to production without burning the team?">
+    <meta property="og:image" content="https://saktush.github.io/og-image.png">
+    <meta property="og:locale" content="ru_RU">
+    <meta property="og:locale:alternate" content="en_US">
+
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="manual-page game-page">
+    <!-- Same navbar as index.html so moving between the pages does not swap the
+         header out from under you. Section links point back at the landing. -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo" aria-label="Home">
+                <span class="logo-mark">SB</span>
+                <span class="logo-name" data-i18n="nav.brand">Сергей Блашкевич</span>
+                <span class="secret-dot" aria-hidden="true"></span>
+            </a>
+            <ul class="nav-menu">
+                <li><a href="index.html" class="nav-link game-nav-home"><i class="fas fa-arrow-left"></i><span data-game="home">На главную</span></a></li>
+                <li class="nav-theme">
+                    <button class="theme-toggle" type="button" data-theme="light" aria-label="Light mode" title="Light mode"><i class="fas fa-sun"></i></button>
+                    <button class="theme-toggle" type="button" data-theme="dark" aria-label="Dark mode" title="Dark mode"><i class="fas fa-moon"></i></button>
+                </li>
+                <li class="nav-lang">
+                    <button class="lang-toggle" type="button" data-lang="ru" aria-label="Русский">RU</button>
+                    <button class="lang-toggle" type="button" data-lang="en" aria-label="English">EN</button>
+                </li>
+            </ul>
+            <button class="hamburger" type="button" aria-label="Menu" aria-expanded="false">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </button>
+        </div>
+    </nav>
+
+    <main class="manual-shell game-shell">
+        <header class="manual-hero game-hero">
+            <p class="section-kicker" data-game="kicker">Игра</p>
+            <h1 data-game="title">Симулятор спринта</h1>
+            <p data-game="intro">Десять дней, три ресурса и один проект, который нужно довести до продакшена.</p>
+        </header>
+
+        <div class="game-stage"><!-- rendered from data/game.js --></div>
+    </main>
+
+    <script src="data/i18n.js"></script>
+    <script src="data/cv.js"></script>
+    <script src="data/game.js"></script>
+    <script src="scripts/game.js"></script>
+</body>
+</html>

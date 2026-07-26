@@ -50,9 +50,12 @@ window.CHAT = {
             { cmd: '/cases', label: 'показать реальные кейсы', target: '#work' },
             { cmd: '/whoami', label: 'кто на самом деле за этим стоит', target: '#home' },
             { cmd: '/hire', label: 'сразу к контактам', target: '#contact' },
+            { cmd: '/game', label: 'сыграть в симулятор спринта', target: 'game.html' },
             { cmd: '/real', label: 'передать штурвал инженеру', target: '#home' }
         ],
         unknownCommand: 'Такой команды нет. Но любая из списка выше передаст управление живому инженеру.',
+        /* Shown instead of the handoff when a command leads to another page. */
+        leaving: 'Хорошо, это я передам целиком. Открываю…',
         handoff: [
             'Так, достаточно баззвордов. Передаю штурвал живому человеку…',
             '> shutting down buzzword generator…',
@@ -105,9 +108,11 @@ window.CHAT = {
             { cmd: '/cases', label: 'show real cases', target: '#work' },
             { cmd: '/whoami', label: 'who is actually behind this', target: '#home' },
             { cmd: '/hire', label: 'jump to contacts', target: '#contact' },
+            { cmd: '/game', label: 'play the sprint simulator', target: 'game.html' },
             { cmd: '/real', label: 'hand control to the engineer', target: '#home' }
         ],
         unknownCommand: 'No such command. But any command above hands control to a real engineer.',
+        leaving: 'Fine, this one I hand over whole. Opening…',
         handoff: [
             'Alright, enough buzzwords. Handing control to a real human…',
             '> shutting down buzzword generator…',
