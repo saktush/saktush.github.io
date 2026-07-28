@@ -7,7 +7,7 @@ window.CHAT = {
     ru: {
         skipLabel: 'Пропустить',
         replayLabel: 'ассистент',
-        title: 'AI Ассистент 9000',
+        title: 'AI Ассистент',
         subtitle: 'проверенное AI-native решение уровня enterprise',
         placeholders: [
             'Спросите что угодно… или введите /',
@@ -66,7 +66,7 @@ window.CHAT = {
     en: {
         skipLabel: 'Skip',
         replayLabel: 'assistant',
-        title: 'AI Assistant 9000',
+        title: 'AI Assistant',
         subtitle: 'a proven enterprise-grade AI-native solution',
         placeholders: [
             'Ask me anything… or type /',

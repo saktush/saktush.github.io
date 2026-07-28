@@ -21,17 +21,59 @@
        so it is both earnable and, if ignored all sprint, losable. */
     const MAX = { t: 118, f: 100, r: 100 };
     const START = { t: 118, f: 70, r: 48 };
-    /* Days 2-8 are drawn: five situations and two AI-advice rounds, shuffled. */
-    const DECK_CARDS = 5;
-    const DECK_DETECTORS = 2;
+    /* Days 2-8 are drawn situations. The assistant is no longer a day of its own:
+       it rides along with any card, so every day is still real work. */
+    const DECK_CARDS = 7;
     const METER_ICON = { t: 'fa-clock', f: 'fa-bolt', r: 'fa-handshake' };
+
+    /* Asking the assistant costs a slice of the day whatever it answers. Taking
+       sound advice pays back; taking nonsense costs; spotting nonsense and walking
+       away is worth a little on its own. Not asking changes nothing at all. */
+    const AI_CONSULT = { t: -3 };
+    const AI_FOLLOWED_GOOD = { f: 6, r: 4 };
+    const AI_FOLLOWED_BAD = { f: -9, r: -6 };
+    const AI_IGNORED_BAD = { f: 5 };
+
+    /* Shipping early is walking out on the sprint, charged per day skipped against
+       the two meters that measure whether anyone is still with you. */
+    const SHIP_EARLY = { f: -5, r: -9 };
+    /* ...and the days you never played are not banked time. Counting the untouched
+       budget toward the rank is what used to make bailing on day 5 score a calm,
+       careful release; the meters stay honest, the rank stops paying for absence. */
+    const DAY_BUDGET = Math.round(MAX.t / TOTAL_DAYS);
+
+    const TERM_RE = /\{\{([a-z-]+)\}\}/g;
 
     let lang = localStorage.getItem(LANG_STORAGE_KEY) || 'ru';
     let state = null;
     let stage = null;
+    /* Each consultation gets a number so a timer left over from a previous day
+       (or a previous run) cannot advance the panel that replaced it. */
+    let askId = 0;
 
     function tr(field) {
         return field && field[lang] != null ? field[lang] : (field ? field.ru : '');
+    }
+
+    /* Expands {{glossary-id}} tokens into tappable terms. Only ever applied to
+       copy that lives in a <p> or <blockquote> — never to option labels, which are
+       themselves buttons and cannot legally nest one. */
+    function renderText(value) {
+        return String(value).replace(TERM_RE, function (whole, id) {
+            const entry = GAME.glossary[id];
+            if (!entry) return whole;
+            const open = state && state.term === id ? ' is-open' : '';
+            return '<button type="button" class="game-term' + open + '" ' +
+                'data-action="term" data-term="' + id + '">' + tr(entry.term) + '</button>';
+        });
+    }
+
+    function fill(field, values) {
+        let out = tr(field);
+        Object.keys(values).forEach(function (key) {
+            out = out.replace('{' + key + '}', values[key]);
+        });
+        return out;
     }
 
     function shuffle(list) {
@@ -45,19 +87,33 @@
 
     /* ---- run lifecycle ---- */
 
+    function pickIndex(list) {
+        return Math.floor(Math.random() * list.length);
+    }
+
     function newRun() {
-        const cards = shuffle(GAME.cards).slice(0, DECK_CARDS)
-            .map(function (c) { return { kind: 'card', id: c.id }; });
-        const detectors = shuffle(GAME.detector).slice(0, DECK_DETECTORS)
-            .map(function (d) { return { kind: 'detector', id: d.id }; });
         const cases = (window.CV && window.CV.cases) || [];
 
+        askId += 1;
         state = {
             phase: 'play',
             day: 1,
             m: { t: START.t, f: START.f, r: START.r },
-            deck: shuffle(cards.concat(detectors)),
+            deck: shuffle(GAME.cards).slice(0, DECK_CARDS)
+                .map(function (c) { return { kind: 'card', id: c.id }; }),
+            // One variant per fixed day, drawn per run so the opening and the two
+            // closing beats are not identical every time. Indices, not cards.
+            scripted: {
+                kickoff: pickIndex(GAME.scripted.kickoff),
+                scope: pickIndex(GAME.scripted.scope),
+                ship: pickIndex(GAME.scripted.ship)
+            },
             chosen: null,
+            ai: null,
+            help: null,
+            term: null,
+            aiLog: { asked: 0, followed: 0, correct: 0 },
+            shipSeen: false,
             scope: false,
             usedDebt: [],
             project: cases.length ? Math.floor(Math.random() * cases.length) : -1,
@@ -66,18 +122,16 @@
     }
 
     function entryForDay(day) {
-        if (day === 1) return { kind: 'scripted', id: 'kickoff' };
-        if (day === TOTAL_DAYS - 1) return { kind: 'scripted', id: 'scope' };
-        if (day === TOTAL_DAYS) return { kind: 'scripted', id: 'ship' };
+        if (day === 1) return { kind: 'scripted', slot: 'kickoff' };
+        if (day === TOTAL_DAYS - 1) return { kind: 'scripted', slot: 'scope' };
+        if (day === TOTAL_DAYS) return { kind: 'scripted', slot: 'ship' };
         return state.deck[day - 2];
     }
 
     function cardOf(entry) {
         if (!entry) return null;
-        if (entry.kind === 'scripted') return GAME.scripted[entry.id];
-        const pool = entry.kind === 'detector' ? GAME.detector
-            : entry.kind === 'debt' ? GAME.debt
-                : GAME.cards;
+        if (entry.kind === 'scripted') return GAME.scripted[entry.slot][state.scripted[entry.slot]];
+        const pool = entry.kind === 'debt' ? GAME.debt : GAME.cards;
         return pool.find(function (c) { return c.id === entry.id; }) || null;
     }
 
@@ -106,24 +160,62 @@
         });
     }
 
-    /* Resolve one choice. `index` is the option index; for AI-advice rounds
-       0 means accept and 1 means ignore. */
+    /* Consult the assistant. It always answers; whether the answer is worth
+       anything is the player's problem. The reply arrives in three beats so it
+       reads like something being written, not like a lookup. */
+    function askAi() {
+        const card = cardOf(entryForDay(state.day));
+        if (!card || !card.ai || state.ai !== null || state.chosen !== null) return;
+
+        applyCosts(AI_CONSULT);
+        state.aiLog.asked += 1;
+        askId += 1;
+        const id = askId;
+        state.ai = {
+            id: id,
+            stage: 0,
+            think: Math.floor(Math.random() * GAME.chrome.aiThinking.length)
+        };
+
+        const text = tr(card.ai.statement);
+        const typeMs = Math.min(1500, 450 + text.length * 12) + Math.random() * 250;
+        setTimeout(function () {
+            if (!state || !state.ai || state.ai.id !== id) return;
+            state.ai.stage = 1;
+            render();
+            setTimeout(function () {
+                if (!state || !state.ai || state.ai.id !== id) return;
+                state.ai.stage = 2;
+                render();
+            }, typeMs);
+        }, 700 + Math.random() * 400);
+        render();
+    }
+
+    /* Resolve one choice. Advice only scores if it had finished arriving: the
+       four outcomes are took-good, took-nonsense, dodged-nonsense, missed-good. */
     function choose(index) {
         if (state.chosen !== null) return;
-        const entry = entryForDay(state.day);
-        const card = cardOf(entry);
+        const card = cardOf(entryForDay(state.day));
+        const option = card.options[index];
 
-        if (entry.kind === 'detector') {
-            const correct = (index === 0) === !!card.real;
-            applyCosts(correct ? card.good : card.bad);
-            state.chosen = { index: index, correct: correct };
-        } else {
-            const option = card.options[index];
-            applyCosts(option.c);
-            if (option.scope) state.scope = true;
-            if (option.debt) insertDebt();
-            state.chosen = { index: index };
+        applyCosts(option.c);
+        if (option.scope) state.scope = true;
+        if (option.debt) insertDebt();
+
+        let outcome = null;
+        if (state.ai && state.ai.stage === 2) {
+            const followed = index === card.ai.points;
+            if (followed) state.aiLog.followed += 1;
+            if (followed === !!card.ai.real) state.aiLog.correct += 1;
+
+            if (followed && card.ai.real) { applyCosts(AI_FOLLOWED_GOOD); outcome = 'good'; }
+            else if (followed) { applyCosts(AI_FOLLOWED_BAD); outcome = 'bad'; }
+            else if (!card.ai.real) { applyCosts(AI_IGNORED_BAD); outcome = 'dodged'; }
+            else { outcome = 'missed'; }
         }
+
+        state.chosen = { index: index, ai: outcome };
         render();
     }
 
@@ -131,6 +223,8 @@
         if (isOver()) { finish(); return; }
         state.day += 1;
         state.chosen = null;
+        state.ai = null;
+        state.term = null;
         render();
     }
 
@@ -146,12 +240,24 @@
         return null;
     }
 
-    function finish() {
+    /* Cost of walking away right now, scaled by the days left unplayed. */
+    function earlyShipCost() {
+        const skipped = TOTAL_DAYS - state.day;
+        return { f: SHIP_EARLY.f * skipped, r: SHIP_EARLY.r * skipped };
+    }
+
+    function finish(early) {
+        if (early) applyCosts(earlyShipCost());
         const lost = lostMeter();
         if (lost) {
             state.ending = { type: 'loss', meter: lost };
         } else {
-            const total = state.m.t + state.m.f + state.m.r;
+            // The meters stay truthful — that time really is unspent. It simply
+            // does not count toward the rank: those were days you did not work,
+            // not efficiency. Deducted here rather than from state.m so an early
+            // ship can never produce a nonsensical "time ran out" ending.
+            const banked = early ? (TOTAL_DAYS - state.day) * DAY_BUDGET : 0;
+            const total = Math.max(0, state.m.t - banked) + state.m.f + state.m.r;
             let idx = 0;
             if (state.scope && total >= 175) idx = 2;
             else if (total >= 130) idx = 1;
@@ -221,76 +327,126 @@
             '<span class="game-days__label">' + tr(c.dayLabel) + '</span>' + cells + '</div>';
     }
 
+    /* Meter heads are buttons: the labels alone never explained what any of this
+       measured, let alone which one decides the ending. */
     function renderMeters() {
         const c = GAME.chrome;
-        return '<div class="game-meters">' + ['t', 'f', 'r'].map(function (key) {
+        const cells = ['t', 'f', 'r'].map(function (key) {
             const pct = Math.round((state.m[key] / MAX[key]) * 100);
             const low = pct <= 25 ? ' game-meter--low' : '';
-            return '<div class="game-meter' + low + '">' +
-                '<div class="game-meter__head">' +
+            const open = state.help === key ? ' is-open' : '';
+            return '<div class="game-meter' + low + open + '">' +
+                '<button type="button" class="game-meter__head" ' +
+                    'data-action="meterhelp" data-meter="' + key + '">' +
                     '<span><i class="fas ' + METER_ICON[key] + '"></i>' +
                         '<b class="game-meter__name">' + tr(c.meters[key]) + '</b></span>' +
                     '<strong>' + pct + '%</strong>' +
-                '</div>' +
+                '</button>' +
                 '<div class="game-meter__track"><i style="width:' + pct + '%"></i></div>' +
             '</div>';
-        }).join('') + '</div>';
+        }).join('');
+        const help = state.help
+            ? '<p class="game-meterhelp"><b>' + tr(c.meters[state.help]) + '</b> — ' +
+                tr(c.meterHelp[state.help]) + '</p>'
+            : '<p class="game-meterhelp game-meterhelp--hint">' + tr(c.meterHelpHint) + '</p>';
+        return '<div class="game-meters">' + cells + '</div>' + help;
     }
 
-    function renderOptions(entry, card) {
+    function renderAi(card) {
         const c = GAME.chrome;
-        if (entry.kind === 'detector') {
-            return '<div class="game-options">' +
-                '<button type="button" class="game-option" data-action="choose" data-index="0">' +
-                    '<span class="game-option__label">' + tr(c.accept) + '</span></button>' +
-                '<button type="button" class="game-option" data-action="choose" data-index="1">' +
-                    '<span class="game-option__label">' + tr(c.reject) + '</span></button>' +
+        if (!card.ai) return '';
+        if (state.ai === null) {
+            if (state.chosen !== null) return '';
+            return '<div class="game-ask">' +
+                '<button type="button" class="game-ask__btn" data-action="askai">' +
+                    '<i class="fas fa-robot"></i><span>' + tr(c.askAiBtn) + '</span>' +
+                    costChips(AI_CONSULT) +
+                '</button>' +
             '</div>';
         }
+
+        let body;
+        if (state.ai.stage === 0) {
+            body = '<p class="game-ai__wait">' + tr(c.aiThinking[state.ai.think]) +
+                '<span class="game-dots"><i></i><i></i><i></i></span></p>';
+        } else if (state.ai.stage === 1) {
+            body = '<p class="game-ai__wait">' + tr(c.aiTyping) +
+                '<span class="game-dots"><i></i><i></i><i></i></span></p>';
+        } else {
+            body = '<blockquote class="game-quote">' + renderText(tr(card.ai.statement)) + '</blockquote>' +
+                '<p class="game-ai__picks">' + tr(c.aiPicks) + ': <strong>' +
+                    tr(card.options[card.ai.points].label) + '</strong></p>';
+        }
+        return '<div class="game-ai">' +
+            '<p class="game-ai-tag"><i class="fas fa-robot"></i>' + tr(c.aiTag) + '</p>' +
+            body +
+        '</div>';
+    }
+
+    function renderOptions(card) {
+        const c = GAME.chrome;
+        const picked = card.ai && state.ai && state.ai.stage === 2 ? card.ai.points : -1;
         return '<div class="game-options">' + card.options.map(function (option, i) {
             const mark = option.debt
                 ? '<span class="game-debt" title="' + tr(c.debtBadge) + '">↯</span>' : '';
-            return '<button type="button" class="game-option" data-action="choose" data-index="' + i + '">' +
-                '<span class="game-option__label">' + tr(option.label) + mark + '</span>' +
+            const pick = i === picked
+                ? '<span class="game-pick" title="' + tr(c.aiPickMark) + '">' +
+                    '<i class="fas fa-robot"></i></span>' : '';
+            return '<button type="button" class="game-option' + (i === picked ? ' is-picked' : '') +
+                '" data-action="choose" data-index="' + i + '">' +
+                '<span class="game-option__label">' + tr(option.label) + mark + pick + '</span>' +
                 '<span class="game-option__costs">' + costChips(option.c) + '</span>' +
             '</button>';
         }).join('') + '</div>';
     }
 
-    function renderResolution(entry, card) {
+    function renderResolution(card) {
         const c = GAME.chrome;
-        let text;
-        let tone = '';
-        if (entry.kind === 'detector') {
-            text = state.chosen.correct ? tr(card.whyRight) : tr(card.whyWrong);
-            tone = state.chosen.correct ? ' game-result--good' : ' game-result--bad';
-        } else {
-            text = tr(card.options[state.chosen.index].result);
-        }
+        const outcome = state.chosen.ai;
+        const right = outcome === 'good' || outcome === 'dodged';
+        const tone = outcome === null ? '' : right ? ' game-result--good' : ' game-result--bad';
+        const verdict = outcome === null ? ''
+            : '<p class="game-result__ai"><i class="fas fa-robot"></i><span>' +
+                renderText(tr(right ? card.ai.whyRight : card.ai.whyWrong)) + '</span></p>';
         const last = isOver();
         return '<div class="game-result' + tone + '" role="status">' +
-            '<p>' + text + '</p>' +
+            '<p>' + renderText(tr(card.options[state.chosen.index].result)) + '</p>' +
+            verdict +
             '<button type="button" class="btn btn-primary" data-action="advance">' +
                 '<span>' + tr(last ? c.resultBtn : c.nextBtn) + '</span>' +
                 '<i class="fas fa-arrow-right"></i></button>' +
         '</div>';
     }
 
+    /* One definition panel for the whole board, rendered wherever the card body
+       ends. Simpler than an anchored popover and behaves on a phone. */
+    function renderTermDef() {
+        if (!state.term) return '';
+        const entry = GAME.glossary[state.term];
+        if (!entry) return '';
+        return '<div class="game-termdef" role="status">' +
+            '<p><b>' + tr(entry.term) + '</b> — ' + tr(entry.def) + '</p>' +
+            '<button type="button" class="game-termdef__close" data-action="term" ' +
+                'data-term="' + state.term + '" aria-label="close">&times;</button>' +
+        '</div>';
+    }
+
     function renderPlay() {
         const c = GAME.chrome;
-        const entry = entryForDay(state.day);
-        const card = cardOf(entry);
-        const isDetector = entry.kind === 'detector';
+        const card = cardOf(entryForDay(state.day));
 
-        const body = isDetector
-            ? '<p class="game-ai-tag"><i class="fas fa-robot"></i>' + tr(c.aiTag) + '</p>' +
-              '<blockquote class="game-quote">' + tr(card.statement) + '</blockquote>'
-            : '<h2>' + tr(card.title) + '</h2><p class="game-card__text">' + tr(card.text) + '</p>';
-
-        const shipNow = state.chosen === null && state.day >= SHIP_FROM_DAY && state.day < TOTAL_DAYS
+        const canShipNow = state.chosen === null && state.day >= SHIP_FROM_DAY && state.day < TOTAL_DAYS;
+        // Pulse only the first time the option shows up. Flipping the flag here
+        // rather than in advance() keeps it to one place and survives re-renders.
+        const firstSight = canShipNow && !state.shipSeen;
+        if (firstSight) state.shipSeen = true;
+        const shipNow = canShipNow
             ? '<div class="game-shipnow">' +
-                  '<button type="button" class="game-shipnow__btn" data-action="shipnow">' +
-                      tr(c.shipNowBtn) + '</button>' +
+                  '<button type="button" class="game-shipnow__btn' +
+                      (firstSight ? ' game-shipnow__btn--new' : '') + '" data-action="shipnow">' +
+                      '<span>' + tr(c.shipNowBtn) + '</span>' +
+                      costChips(earlyShipCost()) +
+                  '</button>' +
                   '<span>' + tr(c.shipNowHint) + '</span>' +
               '</div>'
             : '';
@@ -305,14 +461,59 @@
                     '</div>' +
                     renderMeters() +
                 '</section>' +
-                '<article class="game-card' + (isDetector ? ' game-card--ai' : '') + '">' +
-                    body +
+                '<article class="game-card">' +
+                    '<h2>' + tr(card.title) + '</h2>' +
+                    '<p class="game-card__text">' + renderText(tr(card.text)) + '</p>' +
+                    renderAi(card) +
+                    renderTermDef() +
                     (state.chosen === null
-                        ? renderOptions(entry, card)
-                        : renderResolution(entry, card)) +
+                        ? renderOptions(card)
+                        : renderResolution(card)) +
                 '</article>' +
                 shipNow +
             '</div>';
+    }
+
+    function band(key) {
+        const pct = state.m[key] / MAX[key];
+        return pct <= 0.34 ? 0 : pct <= 0.67 ? 1 : 2;
+    }
+
+    /* The run already knew all of this and never said any of it: how each meter
+       actually ended, whether the extra scope was taken, how many quick fixes
+       came back, and how the assistant was used. Nine lines plus a handful of
+       notes give a readout that differs between two runs of the same rank. */
+    function renderReport() {
+        const c = GAME.chrome;
+        const e = GAME.endings;
+
+        const verdicts = ['t', 'f', 'r'].map(function (key) {
+            return '<li><i class="fas ' + METER_ICON[key] + '"></i>' +
+                '<span>' + tr(e.meterVerdict[key][band(key)]) + '</span></li>';
+        }).join('');
+
+        const notes = [];
+        // Day 9 is where the extra scope is offered; shipping early skips it.
+        if (state.day >= TOTAL_DAYS) {
+            notes.push(tr(state.scope ? e.notes.scopeTaken : e.notes.scopeRefused));
+        }
+        notes.push(state.usedDebt.length
+            ? fill(e.notes.debtSome, { n: state.usedDebt.length })
+            : tr(e.notes.debtNone));
+        notes.push(state.aiLog.asked
+            ? fill(e.notes.aiUsed, {
+                n: state.aiLog.asked, a: state.aiLog.followed, b: state.aiLog.correct
+            })
+            : tr(e.notes.aiNever));
+        if (state.day < TOTAL_DAYS) notes.push(fill(e.notes.early, { n: state.day }));
+
+        return '<section class="game-report">' +
+            '<p class="section-kicker">' + tr(c.reportLabel) + '</p>' +
+            '<ul class="game-report__list">' + verdicts + '</ul>' +
+            '<ul class="game-report__notes">' +
+                notes.map(function (n) { return '<li>' + n + '</li>'; }).join('') +
+            '</ul>' +
+        '</section>';
     }
 
     function renderEnding() {
@@ -344,6 +545,9 @@
             '<div class="game-panel game-ending">' +
                 head +
                 '<section class="game-hud">' + renderMeters() + '</section>' +
+                // A loss already names exactly what went wrong; the report card is
+                // there to tell apart two runs that both succeeded.
+                (state.ending.type === 'win' ? renderReport() : '') +
                 reveal +
                 '<div class="game-ending__actions">' +
                     '<button type="button" class="btn btn-primary" data-action="restart">' +
@@ -374,7 +578,20 @@
         if (action === 'start' || action === 'restart') { newRun(); render(); return; }
         if (action === 'choose') { choose(parseInt(button.getAttribute('data-index'), 10)); return; }
         if (action === 'advance') { advance(); return; }
-        if (action === 'shipnow') { finish(); }
+        if (action === 'askai') { askAi(); return; }
+        if (action === 'term') {
+            const id = button.getAttribute('data-term');
+            state.term = state.term === id ? null : id;
+            render();
+            return;
+        }
+        if (action === 'meterhelp') {
+            const key = button.getAttribute('data-meter');
+            state.help = state.help === key ? null : key;
+            render();
+            return;
+        }
+        if (action === 'shipnow') { finish(true); }
     });
 
     /* ---- navbar ---- */

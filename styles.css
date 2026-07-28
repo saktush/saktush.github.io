@@ -10,6 +10,9 @@
     --green-dark: #0f5134;
     --blue: #315d80;
     --amber: #9a6224;
+    /* Only used to mark walking away from the sprint early — the one move in the
+       game that is meant to look like a bad idea before you make it. */
+    --danger: #a4342a;
     --shadow: 0 16px 42px rgba(17, 17, 17, 0.08);
     --radius: 8px;
     --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -25,6 +28,7 @@
     --field: #323230;
     --dark: #0d0d0c;
     --shadow: 0 16px 42px rgba(0, 0, 0, 0.4);
+    --danger: #e8776a;
 }
 
 *,
@@ -1576,13 +1580,45 @@ section {
     gap: 14px;
 }
 
+/* The head is a button: an icon and a percentage never said what any of this
+   measured, so tapping it explains the meter. */
 .game-meter__head {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
     gap: 8px;
+    width: 100%;
     margin-bottom: 8px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
     font-size: 0.82rem;
+    text-align: left;
+    cursor: pointer;
+}
+
+.game-meter__head:hover .game-meter__name,
+.game-meter.is-open .game-meter__name {
+    color: var(--green);
+}
+
+.game-meterhelp {
+    max-width: 72ch;
+    margin: 12px 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.55;
+}
+
+.game-meterhelp b {
+    color: var(--ink);
+}
+
+.game-meterhelp--hint {
+    font-size: 0.78rem;
+    opacity: 0.7;
 }
 
 .game-meter__head span {
@@ -1646,10 +1682,6 @@ section {
     line-height: 1.62;
 }
 
-.game-card--ai {
-    border-color: var(--green);
-}
-
 .game-ai-tag {
     display: inline-flex;
     align-items: center;
@@ -1670,6 +1702,156 @@ section {
     font-family: var(--display);
     font-size: clamp(1.1rem, 2.4vw, 1.4rem);
     line-height: 1.45;
+}
+
+/* ---- the assistant, now a panel inside the day rather than a day of its own ---- */
+
+.game-ask {
+    margin-top: 22px;
+}
+
+.game-ask__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    border: 1px dashed var(--green);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--green);
+    font: inherit;
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.18s ease, border-style 0.18s ease;
+}
+
+.game-ask__btn:hover,
+.game-ask__btn:focus-visible {
+    background: var(--soft);
+    border-style: solid;
+}
+
+.game-ai {
+    margin-top: 22px;
+    padding: 18px 20px;
+    border: 1px solid var(--green);
+    border-radius: var(--radius);
+    background: var(--soft);
+}
+
+.game-ai .game-ai-tag {
+    margin-bottom: 12px;
+}
+
+.game-ai .game-quote {
+    border-left-color: var(--green);
+}
+
+.game-ai__wait {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    color: var(--muted);
+    font-size: 1rem;
+    font-style: italic;
+}
+
+.game-ai__picks {
+    margin: 14px 0 0;
+    color: var(--muted);
+    font-size: 0.92rem;
+}
+
+.game-ai__picks strong {
+    color: var(--ink);
+}
+
+.game-dots {
+    display: inline-flex;
+    gap: 4px;
+}
+
+.game-dots i {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--green);
+    animation: game-dot 1.1s infinite ease-in-out;
+}
+
+.game-dots i:nth-child(2) { animation-delay: 0.18s; }
+.game-dots i:nth-child(3) { animation-delay: 0.36s; }
+
+@keyframes game-dot {
+    0%, 60%, 100% { opacity: 0.25; transform: translateY(0); }
+    30% { opacity: 1; transform: translateY(-3px); }
+}
+
+/* ---- glossary ---- */
+
+/* Underlined, never coloured by category: a real term and a buzzword have to
+   look identical, because telling them apart is the whole puzzle. */
+.game-term {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.game-term:hover,
+.game-term:focus-visible,
+.game-term.is-open {
+    color: var(--green);
+    text-decoration-style: solid;
+}
+
+.game-termdef {
+    position: relative;
+    margin-top: 16px;
+    padding: 14px 44px 14px 16px;
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--green);
+    border-radius: var(--radius);
+    background: var(--field);
+}
+
+.game-termdef p {
+    max-width: 64ch;
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.55;
+}
+
+.game-termdef p b {
+    color: var(--ink);
+}
+
+.game-termdef__close {
+    position: absolute;
+    top: 7px;
+    right: 9px;
+    padding: 4px 9px;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.game-termdef__close:hover,
+.game-termdef__close:focus-visible {
+    color: var(--ink);
 }
 
 .game-options {
@@ -1706,6 +1888,19 @@ section {
     font-weight: 600;
     font-size: 1.06rem;
     line-height: 1.4;
+}
+
+.game-pick {
+    display: inline-flex;
+    margin-left: 8px;
+    color: var(--green);
+    font-size: 0.76rem;
+    vertical-align: 1px;
+}
+
+.game-option.is-picked {
+    border-color: var(--green);
+    border-style: dashed;
 }
 
 .game-debt {
@@ -1770,6 +1965,25 @@ section {
     border-left-color: var(--amber);
 }
 
+/* Why the advice was or was not worth taking — the part that used to arrive only
+   on a dedicated AI day, now attached to the decision it actually belonged to. */
+.game-result__ai {
+    display: flex;
+    gap: 11px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+}
+
+.game-result__ai i {
+    margin-top: 5px;
+    color: var(--green);
+    font-size: 0.85rem;
+}
+
+.game-result__ai span {
+    max-width: 62ch;
+}
+
 .game-shipnow {
     display: flex;
     align-items: center;
@@ -1777,23 +1991,54 @@ section {
     flex-wrap: wrap;
 }
 
+/* Abandoning the sprint should look like what it is. It used to be a grey dashed
+   pill that read as a footnote. */
 .game-shipnow__btn {
-    padding: 8px 14px;
-    border: 1px dashed var(--line);
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 16px;
+    border: 1px solid var(--danger);
     border-radius: 999px;
     background: transparent;
-    color: var(--muted);
+    color: var(--danger);
     font: inherit;
     font-size: 0.84rem;
     font-weight: 700;
     cursor: pointer;
-    transition: color 0.18s ease, border-color 0.18s ease;
+    transition: background 0.18s ease, color 0.18s ease;
 }
 
 .game-shipnow__btn:hover,
 .game-shipnow__btn:focus-visible {
-    color: var(--ink);
-    border-color: var(--muted);
+    background: var(--danger);
+    color: var(--paper);
+}
+
+.game-shipnow__btn:hover .game-chip,
+.game-shipnow__btn:focus-visible .game-chip {
+    background: rgba(255, 255, 255, 0.16);
+    color: inherit;
+}
+
+/* Pulses only on the day the option first becomes available, so it is noticed
+   once rather than nagging for the rest of the run. */
+.game-shipnow__btn--new {
+    animation: game-shipnow-pulse 0.9s ease-in-out 3;
+}
+
+@keyframes game-shipnow-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(164, 52, 42, 0); }
+    50% { box-shadow: 0 0 0 6px rgba(164, 52, 42, 0.24); }
+}
+
+:root[data-theme="dark"] .game-shipnow__btn--new {
+    animation-name: game-shipnow-pulse-dark;
+}
+
+@keyframes game-shipnow-pulse-dark {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(232, 119, 106, 0); }
+    50% { box-shadow: 0 0 0 6px rgba(232, 119, 106, 0.3); }
 }
 
 .game-shipnow span {
@@ -1824,6 +2069,50 @@ section {
 
 .game-ending .game-hud {
     margin-bottom: 24px;
+}
+
+/* Report card: what each meter ended at, in words, plus the facts the run was
+   already tracking and never showed. */
+/* Explicit shorthand: this is a <section>, and the global `section { padding: 72px 0 }`
+   would otherwise leave 72px of dead space under the notes. */
+.game-report {
+    margin-bottom: 26px;
+    padding: 22px 0 0;
+    border-top: 1px solid var(--line);
+}
+
+.game-report__list,
+.game-report__notes {
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.game-report__list li {
+    display: flex;
+    gap: 12px;
+    padding: 8px 0;
+    font-size: 1.02rem;
+    line-height: 1.5;
+}
+
+.game-report__list li i {
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 0.82rem;
+}
+
+.game-report__notes {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+}
+
+.game-report__notes li {
+    padding: 4px 0;
+    color: var(--muted);
+    font-size: 0.92rem;
+    line-height: 1.5;
 }
 
 .game-reveal {
@@ -1864,8 +2153,31 @@ section {
 
 :root[data-theme="dark"] .game-rank,
 :root[data-theme="dark"] .game-ai-tag,
-:root[data-theme="dark"] .game-reveal__lead {
+:root[data-theme="dark"] .game-reveal__lead,
+:root[data-theme="dark"] .game-ask__btn,
+:root[data-theme="dark"] .game-pick,
+:root[data-theme="dark"] .game-result__ai i,
+:root[data-theme="dark"] .game-term:hover,
+:root[data-theme="dark"] .game-term:focus-visible,
+:root[data-theme="dark"] .game-term.is-open,
+:root[data-theme="dark"] .game-meter__head:hover .game-meter__name,
+:root[data-theme="dark"] .game-meter.is-open .game-meter__name {
     color: #5fbf8e;
+}
+
+:root[data-theme="dark"] .game-ask__btn,
+:root[data-theme="dark"] .game-ai,
+:root[data-theme="dark"] .game-option.is-picked {
+    border-color: #2f6a4f;
+}
+
+:root[data-theme="dark"] .game-ai .game-quote,
+:root[data-theme="dark"] .game-termdef {
+    border-left-color: #5fbf8e;
+}
+
+:root[data-theme="dark"] .game-dots i {
+    background: #5fbf8e;
 }
 
 @media (max-width: 720px) {
@@ -1942,16 +2254,21 @@ section {
 
     .game-meters {
         grid-template-columns: repeat(3, 1fr);
-        gap: 10px;
+        gap: 8px;
     }
 
-    .game-meter__name {
-        display: none;
-    }
-
+    /* Stack the head rather than drop the label: with only an icon and a
+       percentage, the handshake reads as two paws and nobody can name the meter. */
     .game-meter__head {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1px;
         margin-bottom: 6px;
-        font-size: 0.8rem;
+        font-size: 0.72rem;
+    }
+
+    .game-meter__head span {
+        gap: 5px;
     }
 
     /* Wrap instead of always stacking: short labels keep their chips on the same
