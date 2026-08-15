@@ -9,6 +9,28 @@ const THEME_STORAGE_KEY = 'cv_theme';
 // Span pattern for the cases bento (12-col grid); `wide` cases take a full row.
 const CASE_SPANS = [7, 5, 5, 7];
 
+function renderProjects(lang) {
+    const grid = document.querySelector('.project-grid');
+    if (!grid || !window.CV) return;
+    grid.innerHTML = window.CV.projects.map((p) => {
+        const meta = p.tags.map((t) => `<span>${t}</span>`).join('');
+        const media = p.image
+            ? `<img class="project-logo" src="${p.image}" alt="" onerror="this.remove()">`
+            : `<i class="fas ${p.icon}"></i>`;
+        const body = `${media}
+            <div class="case-meta">${meta}</div>
+            <h3>${p.title[lang]}</h3>
+            <p>${p.desc[lang]}</p>
+            <span class="btn btn-primary project-cta"><span>${p.cta[lang]}</span><i class="fas fa-arrow-right"></i></span>`;
+        const cls = `project-card tile span-${p.span}`;
+        if (p.href) {
+            const ext = p.external ? ' target="_blank" rel="noopener noreferrer"' : '';
+            return `<a class="${cls}" href="${p.href}"${ext}>${body}</a>`;
+        }
+        return `<button type="button" class="${cls}" data-action="${p.action}">${body}</button>`;
+    }).join('');
+}
+
 function renderCases(lang) {
     const grid = document.querySelector('.case-grid');
     if (!grid || !window.CV) return;
@@ -27,7 +49,7 @@ function renderCapabilities(lang) {
     const grid = document.querySelector('.capability-grid');
     if (!grid || !window.CV) return;
     grid.innerHTML = window.CV.capabilities.map((cap) => (
-        `<div class="capability tile span-3">
+        `<div class="capability tile span-${cap.span || 3}">
             <i class="fas ${cap.icon}"></i>
             <h3>${cap.title[lang]}</h3>
             <p>${cap.desc[lang]}</p>
@@ -89,6 +111,7 @@ function applyI18n(lang) {
     document.querySelectorAll('.lang-toggle').forEach((btn) => {
         btn.classList.toggle('active', btn.getAttribute('data-lang') === lang);
     });
+    renderProjects(lang);
     renderCases(lang);
     renderCapabilities(lang);
     renderExperience(lang);
@@ -128,8 +151,14 @@ document.querySelectorAll('.theme-toggle').forEach((btn) => {
 
 /* ---- actions ---- */
 
-document.getElementById('download-pdf').addEventListener('click', () => window.print());
 document.getElementById('contact-print').addEventListener('click', () => window.print());
+
+// Project cards are re-rendered on every language switch, so delegate.
+document.querySelector('.project-grid').addEventListener('click', (event) => {
+    const card = event.target.closest('[data-action="assistant"]');
+    if (card && window.AIGate) window.AIGate.open();
+});
+
 document.getElementById('contact-copy').addEventListener('click', async (event) => {
     const button = event.currentTarget;
     const email = 'sergey.aktush@gmail.com';

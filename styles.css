@@ -14,6 +14,9 @@
        game that is meant to look like a bad idea before you make it. */
     --danger: #a4342a;
     --shadow: 0 16px 42px rgba(17, 17, 17, 0.08);
+    /* Ink-on-paper, so the ruling stays a texture rather than a pattern. */
+    --grid-line: rgba(23, 23, 23, 0.055);
+    --hero-wash: rgba(255, 255, 255, 0.75);
     --radius: 8px;
     --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     --display: "Inter Tight", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -29,6 +32,17 @@
     --dark: #0d0d0c;
     --shadow: 0 16px 42px rgba(0, 0, 0, 0.4);
     --danger: #e8776a;
+    /* The light-theme amber is a dark brown; on the dark paper it reads as disabled
+       text at 3:1. Lifted to clear 4.5:1, same as --danger gets lifted above. */
+    --amber: #cf8b3a;
+    /* The ruling used to be a hardcoded near-white at 0.42 alpha — sized for the
+       light paper, it burned into bright bars here (3.5:1 against the page) and
+       dropped body text crossing them to 2:1. This keeps the ruling at the same
+       ~1.1:1 whisper it has in light mode. */
+    --grid-line: rgba(255, 255, 255, 0.03);
+    /* Faintly warm rather than grey, so the wash reads as light in the room and
+       not as a lighter panel sitting on the page. */
+    --hero-wash: rgba(58, 60, 54, 0.55);
 }
 
 *,
@@ -218,11 +232,14 @@ textarea {
 
 .hero {
     padding: 120px 0 64px;
+    /* A soft pool of light behind the copy, then the ruling under it: the wash
+       lifts the text off the grid so the two never compete. */
     background:
-        linear-gradient(90deg, rgba(230, 230, 226, 0.42) 1px, transparent 1px),
-        linear-gradient(rgba(230, 230, 226, 0.42) 1px, transparent 1px),
+        radial-gradient(115% 75% at 22% 32%, var(--hero-wash), transparent 62%),
+        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(var(--grid-line) 1px, transparent 1px),
         var(--soft);
-    background-size: 56px 56px;
+    background-size: auto, 56px 56px, 56px 56px, auto;
     border-bottom: 1px solid var(--line);
 }
 
@@ -241,6 +258,15 @@ textarea {
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
+    text-wrap: balance;
+}
+
+/* Here --green-dark is a foreground, not a fill: on the dark paper it lands at
+   1.9:1 and the kicker all but disappears. Lifted to the same green the game
+   headings already use. The fill uses (buttons) stay dark on purpose. */
+:root[data-theme="dark"] .eyebrow,
+:root[data-theme="dark"] .section-kicker {
+    color: #5fbf8e;
 }
 
 h1,
@@ -254,10 +280,17 @@ h1 {
     font-family: var(--display);
     max-width: 760px;
     margin-bottom: 24px;
-    font-size: clamp(2.1rem, 4.2vw, 3.5rem);
+    /* 3.5rem strands the Russian title on a third line in this column; 3rem is
+       where it settles into two even lines. Only the hero uses this size — the
+       game and manual headings set their own. */
+    font-size: clamp(2.1rem, 4.2vw, 3rem);
     line-height: 1.08;
     letter-spacing: 0;
     font-weight: 650;
+    /* Russian words are long enough to strand a two-word line in this column;
+       balancing evens the rag. Ignored by browsers that lack it, which just
+       get today's greedy wrapping back. */
+    text-wrap: balance;
 }
 
 h2 {
@@ -550,10 +583,118 @@ section {
 
 .case-card p,
 .capability p,
-.experience-row p {
+.experience-row p,
+.project-card p {
     margin-bottom: 0;
     line-height: 1.58;
     font-size: 0.95rem;
+}
+
+/* Projects: clickable cards (<a> or <button>) built on the case-card look. */
+.projects {
+    background: var(--paper);
+}
+
+.project-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+    padding: 24px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: linear-gradient(180deg, var(--paper), var(--soft));
+    box-shadow: 0 4px 14px rgba(17, 17, 17, 0.04);
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.project-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgba(17, 17, 17, 0.12);
+    border-color: var(--green);
+}
+
+.project-card > i,
+.project-logo {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    margin-bottom: 16px;
+    border-radius: var(--radius);
+    background: #e5efe7;
+    color: var(--green-dark);
+    object-fit: cover;
+}
+
+:root[data-theme="dark"] .project-card > i {
+    background: rgba(20, 106, 67, 0.2);
+}
+
+.project-logo {
+    background: var(--soft);
+    border: 1px solid var(--line);
+}
+
+.project-card h3 {
+    margin-bottom: 10px;
+    font-size: 1.3rem;
+    line-height: 1.25;
+}
+
+/* The cards carry the projects now, so they get their own size rather than the
+   shared card body text: 0.95rem ran ~140 characters a line across the full
+   width of the featured card, about twice a comfortable measure. */
+.project-card p {
+    font-size: 1.02rem;
+    line-height: 1.6;
+    max-width: 62ch;
+}
+
+/* The full-width card had one narrow column of content and a large empty right
+   half. Everything stacks on the left; the description moves into its own
+   column beside it, which fills the row and caps the line length. */
+.project-card.span-12 {
+    display: grid;
+    /* The four rows must be explicit: `grid-row: 1 / -1` on the description
+       resolves against the *explicit* grid, so without them the text claimed
+       row 1 alone and stretched it to its own height, opening a gap under the
+       icon. align-content keeps the stack tight if the column ever runs short. */
+    grid-template-columns: minmax(250px, 0.72fr) minmax(0, 1.58fr);
+    grid-template-rows: repeat(4, auto);
+    align-content: start;
+    column-gap: clamp(32px, 4vw, 56px);
+    align-items: start;
+    /* Grid items stretch across their column by default, which pulls the CTA
+       into a full-width bar; the flex layout sized it to its label. */
+    justify-items: start;
+}
+
+.project-card.span-12 > * {
+    grid-column: 1;
+}
+
+/* The featured card carries the headline project, so its description gets a
+   step up from the other two rather than the shared card size. */
+.project-card.span-12 > p {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    align-self: center;
+    justify-self: stretch;
+    max-width: none;
+    font-size: clamp(1.12rem, 1.65vw, 1.5rem);
+    line-height: 1.55;
+    text-wrap: balance;
+}
+
+.project-cta {
+    margin-top: 20px;
+    pointer-events: none;
 }
 
 .approach {
@@ -755,8 +896,8 @@ section {
 
 .manual-page {
     background:
-        linear-gradient(90deg, rgba(230, 230, 226, 0.42) 1px, transparent 1px),
-        linear-gradient(rgba(230, 230, 226, 0.42) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(var(--grid-line) 1px, transparent 1px),
         var(--soft);
     background-size: 42px 42px;
 }
@@ -1024,6 +1165,11 @@ section {
         width: 100%;
     }
 
+    .project-cta {
+        align-self: stretch;
+        justify-content: center;
+    }
+
     .manual-checklist {
         grid-template-columns: 1fr;
     }
@@ -1035,6 +1181,16 @@ section {
     .bento-grid .tile,
     .bento-grid .tile.span-12 {
         grid-column: auto;
+    }
+
+    /* Too narrow to split the featured card into two columns — back to the stack. */
+    .project-card.span-12 {
+        display: flex;
+    }
+
+    .project-card.span-12 > p {
+        grid-column: auto;
+        max-width: 62ch;
     }
 
     .case-card,
@@ -1060,7 +1216,10 @@ section {
 
 @media (max-width: 480px) {
     h1 {
-        font-size: 2.05rem;
+        /* At 2.05rem the title breaks into three ragged lines on a 375px phone,
+           which is where most of the Telegram traffic lands; 1.75rem gives two
+           even ones. */
+        font-size: 1.75rem;
     }
 
     .system-visual {
@@ -1340,25 +1499,6 @@ section {
     background: var(--green-dark);
 }
 
-.gate-replay {
-    padding: 0;
-    border: none;
-    background: none;
-    color: inherit;
-    font: inherit;
-    opacity: 0.7;
-    cursor: pointer;
-    transition: opacity 0.15s ease;
-}
-
-.gate-replay:hover {
-    opacity: 1;
-}
-
-.reveal-in {
-    animation: gateReveal 0.6s ease both;
-}
-
 @keyframes gateMsgIn {
     from { opacity: 0; transform: translateY(6px); }
     to { opacity: 1; transform: translateY(0); }
@@ -1367,11 +1507,6 @@ section {
 @keyframes gateTyping {
     0%, 60%, 100% { opacity: 0.3; transform: translateY(0); }
     30% { opacity: 1; transform: translateY(-3px); }
-}
-
-@keyframes gateReveal {
-    from { opacity: 0; transform: translateY(16px); }
-    to { opacity: 1; transform: translateY(0); }
 }
 
 @media (max-width: 560px) {
@@ -1680,6 +1815,15 @@ section {
     color: var(--muted);
     font-size: 1.12rem;
     line-height: 1.62;
+}
+
+.game-debt-return {
+    margin: 0 0 10px;
+    color: var(--amber);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
 }
 
 .game-ai-tag {
@@ -2041,9 +2185,19 @@ section {
     50% { box-shadow: 0 0 0 6px rgba(232, 119, 106, 0.3); }
 }
 
-.game-shipnow span {
+.game-shipnow__btn span,
+.game-shipnow__hint {
     color: var(--muted);
     font-size: 0.8rem;
+}
+
+.game-shipnow__blocked {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    color: var(--amber);
+    font-weight: 700;
 }
 
 .game-ending h2 {
@@ -2318,7 +2472,8 @@ section {
     .modal,
     .ai-gate,
     .back-link,
-    .copy-code {
+    .copy-code,
+    .project-cta {
         display: none !important;
     }
 
@@ -2364,6 +2519,7 @@ section {
     .case-card,
     .capability,
     .experience-row,
+    .project-card,
     .manual-section {
         break-inside: avoid;
         box-shadow: none !important;

@@ -1,6 +1,48 @@
 /* Single source of truth for CV facts. Each text field is bilingual { ru, en }.
    Edit here to update content and both languages at once. */
 window.CV = {
+    /* Public, clickable side projects shown right after the hero.
+       `href` renders an <a>, `action` renders a <button> handled in main.js. */
+    projects: [
+        {
+            span: 12,
+            icon: 'fa-gamepad',
+            tags: ['Playable', 'Vanilla JS · без бэкенда'],
+            title: { ru: 'Симулятор спринта', en: 'Sprint Simulator' },
+            desc: {
+                ru: 'Играбельная симуляция компромиссов, на которые идёшь, когда доводишь продукт до релиза: десять дней, ограниченные время, фокус и доверие команды. Срезанные углы возвращаются позже — уже как последствия.',
+                en: 'A playable simulation of the trade-offs you make while shipping software: ten days and a limited budget of time, focus, and team trust. Shortcuts come back later as consequences.'
+            },
+            href: 'game.html',
+            cta: { ru: 'Играть', en: 'Play' }
+        },
+        {
+            span: 7,
+            image: 'private/ai-news-logo.jpg',
+            tags: ['AI Content', 'n8n · LLM · Telegram'],
+            title: { ru: 'ИИ Вести', en: 'AI Vesti' },
+            desc: {
+                ru: 'Главные тренды искусственного интеллекта из альтернативной вселенной. Никакой скучной аналитики — только сочный, абсурдный и почти правдоподобный детокс для ленты. Внутри автономный контур на self-hosted n8n: генерация, оформление и публикация три раза в день по вторникам, четвергам и субботам.',
+                en: 'Top artificial-intelligence trends from an alternative universe. No dull analysis — just the juicy, absurd, almost-plausible detox your feed deserves. Behind it: an autonomous self-hosted n8n loop that writes, formats, and publishes three times a day on Tuesdays, Thursdays, and Saturdays.'
+            },
+            href: 'https://t.me/poc_bot_news',
+            external: true,
+            cta: { ru: 'Открыть канал', en: 'Open the channel' }
+        },
+        {
+            span: 5,
+            icon: 'fa-robot',
+            tags: ['Easter Egg', 'Vanilla JS'],
+            title: { ru: 'Псевдо-AI-ассистент', en: 'Fake AI assistant' },
+            desc: {
+                ru: 'Пародия на корпоративного чат-бота: отвечает баззвордами на что угодно и сам же сливает способ это прекратить. Ни сети, ни модели — просто локальный сценарий.',
+                en: 'A parody of the corporate chatbot: it answers anything with buzzwords and leaks the way out on its own. No network, no model — just a local script.'
+            },
+            action: 'assistant',
+            cta: { ru: 'Поговорить', en: 'Say hi' }
+        }
+    ],
+
     cases: [
         {
             tags: ['AI Ops', 'Python · Telegram · Ollama'],
@@ -101,8 +143,8 @@ window.CV = {
             icon: 'fa-robot',
             title: { ru: 'AI как рабочий инструмент', en: 'AI as a tool' },
             desc: {
-                ru: 'Применяю LLM там, где это ускоряет работу: анализ переписок, поиск знаний, отчеты и внутренние помощники.',
-                en: 'I use LLMs where they save real effort: chat analysis, knowledge search, reports, and internal assistants.'
+                ru: 'Применяю LLM там, где это ускоряет работу: анализ переписок, поиск знаний, отчеты и помощники.',
+                en: 'I use LLMs where they save real effort: chat analysis, knowledge search, reports, and assistants.'
             }
         },
         {
@@ -112,20 +154,29 @@ window.CV = {
                 ru: 'Помогаю продажам, инженерам и пользователям говорить на одном языке, чтобы решения принимались быстрее и точнее.',
                 en: 'I can speak with sales, engineers, partners, and users in a way that makes decisions more precise.'
             }
+        },
+        {
+            icon: 'fa-handshake-angle',
+            span: 12,
+            title: { ru: 'Участие в чужих проектах', en: 'Work inside other people’s projects' },
+            desc: {
+                ru: 'Подключаюсь к независимым разработкам как инженер и консультант: помогаю выбрать архитектуру, разобрать интеграции, оценить решение и не утонуть в лишней сложности.',
+                en: 'I join independent projects as an engineer and advisor: choosing architecture, untangling integrations, evaluating solutions, and keeping complexity in check.'
+            }
         }
     ],
 
     experience: [
         {
             date: { ru: '2025 — сейчас', en: '2025 — now' },
-            role: { ru: 'Lead Presales Engineer · Yoonion', en: 'Lead Presales Engineer · Yoonion' },
+            role: { ru: 'Lead Presales Engineer · TeamStorm', en: 'Lead Presales Engineer · TeamStorm' },
             desc: {
-                ru: 'Демо, пилоты, обучение, сбор требований, цикл обратной связи, документация, клиентские процессы и автоматизация повторяемых задач.',
-                en: 'Demos, pilots, enablement, requirements, feedback loops, documentation, customer workflows, and automation for repeatable tasks.'
+                ru: 'Техническое сопровождение enterprise-продаж и пилотов, бизнес-анализ As-Is / To-Be, архитектура интеграций, скрипты автоматизации, документация и повторяемые практики. Сейчас — внедрение Harness и автоматизация внутренних процессов.',
+                en: 'Technical support for enterprise sales and pilots, As-Is / To-Be analysis, integration architecture, automation scripts, documentation, and repeatable practices. Currently rolling out Harness and automating internal processes.'
             }
         },
         {
-            date: { ru: '2023 — сейчас', en: '2023 — now' },
+            date: { ru: '2023 — 2025', en: '2023 — 2025' },
             role: { ru: 'Engineering Group Lead · DIGIS', en: 'Engineering Group Lead · DIGIS' },
             desc: {
                 ru: 'Управление инженерной группой, внутренние IT-продукты, тестирование API и протоколов, схемы, регламенты и экспертная оценка решений.',
@@ -134,14 +185,14 @@ window.CV = {
         },
         {
             date: { ru: '2022 — 2023', en: '2022 — 2023' },
-            role: { ru: 'Lead Presales Engineer · Pro Audio', en: 'Lead Presales Engineer · Pro Audio' },
+            role: { ru: 'Lead Presales Engineer · DIGIS Pro Audio', en: 'Lead Presales Engineer · DIGIS Pro Audio' },
             desc: {
                 ru: 'Технические консультации, спецификации, акустические расчёты, концептуальные схемы подключений и поддержка партнёров.',
                 en: 'Technical consulting, specifications, acoustic calculations, conceptual connection diagrams, and partner support.'
             }
         },
         {
-            date: { ru: '2017 — 2022', en: '2017 — 2022' },
+            date: { ru: '2016 — 2022', en: '2016 — 2022' },
             role: { ru: 'Technical Director · Show Industry', en: 'Technical Director · Show Industry' },
             desc: {
                 ru: 'Технические райдеры, звук/свет/видео, синхронизация контента, подрядчики, зарубежные туры и технические переговоры.',

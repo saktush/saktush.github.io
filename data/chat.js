@@ -1,12 +1,11 @@
-/* Content for the fake "AI assistant" gate. Bilingual, same shape as data/cv.js.
+/* Content for the fake "AI assistant" toy. Bilingual, same shape as data/cv.js.
    The joke: a raw "AI" answers everything with empty corporate buzzwords
    (clownery), until the visitor types a slash-command that hands control to
-   the engineer — then the real landing is revealed. */
+   the engineer — then it steps aside and jumps to a real section. */
 
 window.CHAT = {
     ru: {
-        skipLabel: 'Пропустить',
-        replayLabel: 'ассистент',
+        skipLabel: 'Закрыть',
         title: 'AI Ассистент',
         subtitle: 'проверенное AI-native решение уровня enterprise',
         placeholders: [
@@ -41,31 +40,31 @@ window.CHAT = {
         ],
         /* Bot "leaks" the escape hatch from the very first reply. */
         hints: [
-            '(подсказка: чтобы перейти к делу, введите «/»)',
-            '(серьёзно — введите «/», там живой человек и настоящие ответы)',
+            '(подсказка: введите «/» — там настоящие команды, а не вот это всё)',
+            '(серьёзно, «/» — и я умолкну. За ним живые разделы сайта)',
             '(наберите «/» и нажмите Enter. Я тут просто генерирую корпоративный шум)'
         ],
         commandsIntro: 'Окей, ловите настоящие команды:',
         commands: [
+            { cmd: '/projects', label: 'показать проекты', target: '#projects' },
+            { cmd: '/game', label: 'сыграть в симулятор спринта', target: 'game.html' },
             { cmd: '/cases', label: 'показать реальные кейсы', target: '#work' },
             { cmd: '/whoami', label: 'кто на самом деле за этим стоит', target: '#home' },
             { cmd: '/hire', label: 'сразу к контактам', target: '#contact' },
-            { cmd: '/game', label: 'сыграть в симулятор спринта', target: 'game.html' },
             { cmd: '/real', label: 'передать штурвал инженеру', target: '#home' }
         ],
         unknownCommand: 'Такой команды нет. Но любая из списка выше передаст управление живому инженеру.',
         /* Shown instead of the handoff when a command leads to another page. */
         leaving: 'Хорошо, это я передам целиком. Открываю…',
         handoff: [
-            'Так, достаточно баззвордов. Передаю штурвал живому человеку…',
+            'Так, достаточно баззвордов. Закрываюсь и передаю штурвал живому человеку…',
             '> shutting down buzzword generator…',
-            '> booting Сергей Блашкевич — Product / AI Engineer'
+            '> booting Сергей Блашкевич — Product Engineer'
         ],
-        reveal: 'AI без инженера — вот такая клоунада из баззвордов. Со мной — рабочий инструмент. Добро пожаловать на настоящую страницу.'
+        reveal: 'AI без инженера — вот такая клоунада из баззвордов. Со мной — рабочий инструмент. Возвращаю вас на страницу.'
     },
     en: {
-        skipLabel: 'Skip',
-        replayLabel: 'assistant',
+        skipLabel: 'Close',
         title: 'AI Assistant',
         subtitle: 'a proven enterprise-grade AI-native solution',
         placeholders: [
@@ -99,25 +98,26 @@ window.CHAT = {
             'We convert uncertainty into opportunity via a blockchain-agnostic AI mindset.'
         ],
         hints: [
-            '(between us: to make this stop, type “/”)',
-            '(honestly, try typing “/” — a real human is hiding in there)',
+            '(between us: type “/” — that is where the real commands live)',
+            '(honestly, try “/” and I will stop. Real sections are behind it)',
             '(type “/” and hit Enter. I’m just generating noise here)'
         ],
         commandsIntro: 'Fine, here are the real commands:',
         commands: [
+            { cmd: '/projects', label: 'show the projects', target: '#projects' },
+            { cmd: '/game', label: 'play the sprint simulator', target: 'game.html' },
             { cmd: '/cases', label: 'show real cases', target: '#work' },
             { cmd: '/whoami', label: 'who is actually behind this', target: '#home' },
             { cmd: '/hire', label: 'jump to contacts', target: '#contact' },
-            { cmd: '/game', label: 'play the sprint simulator', target: 'game.html' },
             { cmd: '/real', label: 'hand control to the engineer', target: '#home' }
         ],
         unknownCommand: 'No such command. But any command above hands control to a real engineer.',
         leaving: 'Fine, this one I hand over whole. Opening…',
         handoff: [
-            'Alright, enough buzzwords. Handing control to a real human…',
+            'Alright, enough buzzwords. Closing up and handing control to a real human…',
             '> shutting down buzzword generator…',
-            '> booting Sergei Blashkevich — Product / AI Engineer'
+            '> booting Sergei Blashkevich — Product Engineer'
         ],
-        reveal: 'AI without an engineer is exactly this buzzword clownery. With one, it’s a working tool. Welcome to the real page.'
+        reveal: 'AI without an engineer is exactly this buzzword clownery. With one, it’s a working tool. Taking you back to the page.'
     }
 };

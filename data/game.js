@@ -127,16 +127,16 @@ window.GAME = {
         },
         rules: [
             {
-                ru: 'Три шкалы: <b>Время</b> — бюджет спринта, только убывает. <b>Фокус</b> — силы команды. <b>Доверие</b> — верят ли, что вы дойдёте до релиза. Любая упала до нуля — спринт закончился не так, как вы планировали.',
-                en: 'Three meters: <b>Time</b> is the sprint budget and only ever falls. <b>Focus</b> is the team\'s capacity. <b>Trust</b> is whether anyone believes you will ship. If any hits zero, the sprint ends in a way you did not plan.'
+                ru: 'Три шкалы: <b>Время</b> — бюджет спринта, только убывает. <b>Фокус</b> — силы команды. <b>Доверие</b> — верят ли, что вы дойдёте до релиза. Если к концу дня любая осталась на нуле — спринт закончился не так, как вы планировали.',
+                en: 'Three meters: <b>Time</b> is the sprint budget and only ever falls. <b>Focus</b> is the team\'s capacity. <b>Trust</b> is whether anyone believes you will ship. If any of them is still at zero when the day ends, the sprint ends in a way you did not plan.'
             },
             {
                 ru: 'Ранг в конце считается по сумме всех трёх шкал. На высший ранг нужно ещё и взять дополнительный объём в предпоследний день — и всё равно успеть.',
                 en: 'Your rank is the sum of all three meters at the end. The top rank also requires taking on extra scope on the second-to-last day — and still making it.'
             },
             {
-                ru: 'Дешёвые решения помечены знаком ↯. Они экономят сегодня и возвращаются позже.',
-                en: 'Cheap decisions are marked with ↯. They save time today and come back later.'
+                ru: 'Знак ↯ — быстрое решение. Позже в этом же спринте оно к вам вернётся.',
+                en: 'The ↯ mark means a quick fix. Later in the same sprint, it comes back to you.'
             },
             {
                 ru: 'В любой день можно спросить AI Ассистента. Он ответит всегда — но дельным его совет бывает примерно в половине случаев. Подчёркнутые термины можно нажать.',
@@ -173,11 +173,21 @@ window.GAME = {
         nextBtn: { ru: 'Следующий день', en: 'Next day' },
         resultBtn: { ru: 'Посмотреть итог', en: 'See the result' },
         shipNowBtn: { ru: 'Зарелизить как есть', en: 'Ship it as is' },
+        /* The chips next to the button already price this move. The hint says what
+           the price is for — the part the numbers cannot say. */
         shipNowHint: {
-            ru: 'Закончить можно в любой день. Команда и заказчик прочитают это как «проект бросили» — и тем дороже, чем раньше вы уйдёте.',
-            en: 'You can stop on any day. The team and the stakeholder will read it as walking out on the project — and the earlier you go, the more it costs.'
+            ru: 'Команда и заказчик прочитают это как «проект бросили» — и тем дороже, чем раньше вы уйдёте.',
+            en: 'The team and the stakeholder will read it as walking out on the project — and the earlier you go, the more it costs.'
+        },
+        shipNowDebtHint: {
+            ru: 'Сначала разберитесь с тем, что вернулось после быстрого решения.',
+            en: 'First deal with what came back from the quick fix.'
         },
         debtBadge: { ru: 'быстрое решение', en: 'quick fix' },
+        debtReturnBadge: {
+            ru: '↯ Вернулось быстрое решение',
+            en: '↯ The quick fix came back'
+        },
         aiTag: { ru: 'AI Ассистент советует', en: 'AI Assistant advises' },
         askAiBtn: { ru: 'Спросить AI Ассистента', en: 'Ask AI Assistant' },
         aiTyping: { ru: 'печатает…', en: 'typing…' },
@@ -611,6 +621,7 @@ window.GAME = {
     cards: [
         {
             id: 'demo',
+            stakes: 2,
             title: { ru: 'Демо в пятницу', en: 'Demo on Friday' },
             text: {
                 ru: 'Руководитель увидел у конкурента красивый продукт и пообещал показать «наш такой же» в пятницу. Сегодня среда.',
@@ -662,6 +673,7 @@ window.GAME = {
         },
         {
             id: 'outage',
+            stakes: 3,
             title: { ru: 'Прод лежит', en: 'Production is down' },
             text: {
                 ru: 'Соседний сервис перестал отвечать, и пользователи видят ошибку. Ваш спринт тут ни при чём, но чинить будете вы.',
@@ -705,6 +717,7 @@ window.GAME = {
         },
         {
             id: 'meeting',
+            stakes: 1,
             title: { ru: 'Совещание о совещаниях', en: 'A meeting about meetings' },
             text: {
                 ru: 'В календаре появился двухчасовой синк по улучшению процесса синков. Приглашены все, повестки нет.',
@@ -739,6 +752,7 @@ window.GAME = {
         },
         {
             id: 'legacy',
+            stakes: 2,
             title: { ru: 'Недокументированный API', en: 'An undocumented API' },
             text: {
                 ru: 'Интеграция нужна с системой, у которой нет документации, зато есть автор, уволившийся два года назад.',
@@ -790,6 +804,7 @@ window.GAME = {
         },
         {
             id: 'intern',
+            stakes: 1,
             title: { ru: 'В команду вышел стажёр', en: 'An intern joined the team' },
             text: {
                 ru: 'Способный, мотивированный и совершенно не в контексте. Спринт при этом никто не сдвигал.',
@@ -817,6 +832,7 @@ window.GAME = {
         },
         {
             id: 'export',
+            stakes: 1,
             title: { ru: 'Аналитике срочно нужна выгрузка', en: 'Analytics urgently needs an export' },
             text: {
                 ru: 'Просят «просто выгрузить данные в таблицу». Это третий такой запрос за месяц, и каждый раз формат новый.',
@@ -859,6 +875,7 @@ window.GAME = {
         },
         {
             id: 'privacy',
+            stakes: 3,
             title: { ru: 'Вопрос от юриста', en: 'A question from legal' },
             text: {
                 ru: 'В инструменте видны {{personal-data}} сотрудников. Юрист спрашивает, кто и зачем имеет к ним доступ.',
@@ -886,6 +903,7 @@ window.GAME = {
         },
         {
             id: 'refactor',
+            stakes: 1,
             title: { ru: 'Просьба на рефакторинг', en: 'A refactoring request' },
             text: {
                 ru: 'Коллега предлагает переписать модуль, который «невозможно поддерживать». Модуль работает и не менялся полгода.',
@@ -936,6 +954,7 @@ window.GAME = {
         },
         {
             id: 'metric',
+            stakes: 3,
             title: { ru: 'Метрика рухнула', en: 'A metric collapsed' },
             text: {
                 ru: 'На дашборде показатель упал вдвое за ночь. В чате уже обсуждают, что делать.',
@@ -978,6 +997,7 @@ window.GAME = {
         },
         {
             id: 'competitor',
+            stakes: 2,
             title: { ru: '«Сделайте как у них»', en: '"Make it like theirs"' },
             text: {
                 ru: 'Прислали ссылку на чужой продукт с комментарием «вот так и надо». Функций там втрое больше, а задача — другая.',
@@ -1021,6 +1041,7 @@ window.GAME = {
         },
         {
             id: 'nightrelease',
+            stakes: 3,
             title: { ru: 'Релиз ночью', en: 'A release at night' },
             text: {
                 ru: 'Есть готовый кусок, который можно выкатить сегодня ночью — пользователей нет, риска меньше. Команда уже двенадцать часов на ногах.',
@@ -1029,7 +1050,7 @@ window.GAME = {
             options: [
                 {
                     label: { ru: 'Выкатывать сейчас, пока всё в голове', en: 'Push it now, while it is all still in your head' },
-                    c: { t: 4, f: -14, r: 6 },
+                    c: { t: -4, f: -14, r: 6 },
                     result: {
                         ru: 'Выкатили в час ночи. Работает. Следующий день команда почти не работает.',
                         en: 'Pushed at 1 a.m. It works. The next day the team barely functions.'
@@ -1047,6 +1068,7 @@ window.GAME = {
         },
         {
             id: 'user',
+            stakes: 2,
             title: { ru: 'Живой пользователь', en: 'An actual user' },
             text: {
                 ru: 'Человек, для которого всё это строится, готов уделить вам сорок минут. Прямо сейчас, но только сейчас.',

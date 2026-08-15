@@ -1,12 +1,12 @@
-/* Fake "AI assistant" gate. Builds a chat overlay in JS (so no-JS visitors get
-   the landing directly), spouts corporate buzzwords on any input, and hands off
-   to the real landing on a slash-command. Reads content from window.CHAT and
-   shares localStorage keys (cv_lang, cv_theme) with scripts/main.js. */
+/* Fake "AI assistant" toy. Builds a chat overlay in JS, spouts corporate
+   buzzwords on any input, and jumps to a real section on a slash-command.
+   Opt-in only: the project card calls window.AIGate.open(), or a visitor
+   arrives with ?chat / #chat. Reads content from window.CHAT and shares the
+   cv_lang localStorage key with scripts/main.js. */
 
 (function () {
     'use strict';
 
-    const SEEN_KEY = 'cv_gate_seen';
     const LANG_KEY = 'cv_lang';
 
     function currentLang() {
@@ -14,16 +14,10 @@
         return window.CHAT[lang] ? lang : 'ru';
     }
 
-    /* Decide whether to show the chat. Priority:
-       1. ?nogame / ?direct  -> never show (direct link for impatient people;
-          the flag is left untouched so a later plain visit still gets it).
-       2. ?chat / #chat      -> always show (force, ignoring the seen flag).
-       3. otherwise          -> show unless already seen. */
+    // Deep links straight into the assistant; otherwise it stays closed.
     function shouldShow() {
         const params = new URLSearchParams(window.location.search);
-        if (params.has('nogame') || params.has('direct')) return false;
-        if (params.has('chat') || window.location.hash === '#chat') return true;
-        return localStorage.getItem(SEEN_KEY) !== '1';
+        return params.has('chat') || window.location.hash === '#chat';
     }
 
     let overlay = null;
@@ -143,7 +137,6 @@
     function reveal(target) {
         if (revealing) return;
         revealing = true;
-        localStorage.setItem(SEEN_KEY, '1');
         // Targets that are not anchors are separate pages — no handoff to play,
         // the destination speaks for itself.
         if (target && target.charAt(0) !== '#') {
@@ -161,14 +154,11 @@
     }
 
     function skip() {
-        localStorage.setItem(SEEN_KEY, '1');
         dismiss(null);
     }
 
     function dismiss(target) {
         overlay.classList.add('ai-gate--closing');
-        const hero = document.querySelector('.hero-content');
-        if (hero) hero.classList.add('reveal-in');
         const remove = function () {
             overlay.remove();
             overlay = null;
@@ -248,25 +238,13 @@
         botSay(dict.greeting);
     }
 
-    function replay() {
-        localStorage.removeItem(SEEN_KEY);
+    function open() {
         if (!overlay) buildOverlay();
     }
 
+    window.AIGate = { open: open };
+
     function init() {
-        // Wire the footer replay button regardless of whether the gate shows now.
-        const replayBtn = document.getElementById('gate-replay');
-        if (replayBtn) {
-            const setLabel = function () {
-                replayBtn.textContent = '↻ ' + window.CHAT[currentLang()].replayLabel;
-            };
-            setLabel();
-            replayBtn.addEventListener('click', replay);
-            // Keep the label in sync when the site language is switched.
-            document.querySelectorAll('.lang-toggle').forEach(function (btn) {
-                btn.addEventListener('click', function () { setTimeout(setLabel, 0); });
-            });
-        }
         if (shouldShow()) buildOverlay();
     }
 

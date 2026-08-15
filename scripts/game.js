@@ -23,7 +23,6 @@
     const START = { t: 118, f: 70, r: 48 };
     /* Days 2-8 are drawn situations. The assistant is no longer a day of its own:
        it rides along with any card, so every day is still real work. */
-    const DECK_CARDS = 7;
     const METER_ICON = { t: 'fa-clock', f: 'fa-bolt', r: 'fa-handshake' };
 
     /* Asking the assistant costs a slice of the day whatever it answers. Taking
@@ -35,13 +34,11 @@
     const AI_IGNORED_BAD = { f: 5 };
 
     /* Shipping early is walking out on the sprint, charged per day skipped against
-       the two meters that measure whether anyone is still with you. */
-    const SHIP_EARLY = { f: -5, r: -9 };
-    /* ...and the days you never played are not banked time. Counting the untouched
-       budget toward the rank is what used to make bailing on day 5 score a calm,
-       careful release; the meters stay honest, the rank stops paying for absence. */
-    const DAY_BUDGET = Math.round(MAX.t / TOTAL_DAYS);
-
+       the two meters that measure whether anyone is still with you — and against
+       time, because a day you never worked is not banked budget. Roughly a day's
+       share of the budget, so leaving early stops being the cheapest route to a
+       decent rank. */
+    const SHIP_EARLY = { t: -12, f: -5, r: -9 };
     const TERM_RE = /\{\{([a-z-]+)\}\}/g;
 
     let lang = localStorage.getItem(LANG_STORAGE_KEY) || 'ru';
@@ -91,6 +88,28 @@
         return Math.floor(Math.random() * list.length);
     }
 
+    function hasDebtOption(card) {
+        return card.options.some(function (option) { return option.debt; });
+    }
+
+    /* Days 2-7 rise: the drawn cards are sorted by stakes, so a sprint escalates
+       instead of arriving in an arbitrary order. Sort is stable, so cards of equal
+       stakes keep their shuffled order and the shape repeats while the run does not.
+       Day 8 is drawn on its own from the cards with no ↯ option — a quick fix taken
+       on the last drawn day would have nowhere left to return — and held to stakes 2
+       or higher so the deck does not trail off. */
+    function buildDeck() {
+        const closer = shuffle(GAME.cards.filter(function (card) {
+            return !hasDebtOption(card) && card.stakes >= 2;
+        }))[0];
+        const rising = shuffle(GAME.cards.filter(function (card) {
+            return card.id !== closer.id;
+        })).slice(0, 6).sort(function (a, b) { return a.stakes - b.stakes; });
+        return rising.concat(closer).map(function (card) {
+            return { kind: 'card', id: card.id };
+        });
+    }
+
     function newRun() {
         const cases = (window.CV && window.CV.cases) || [];
 
@@ -99,8 +118,7 @@
             phase: 'play',
             day: 1,
             m: { t: START.t, f: START.f, r: START.r },
-            deck: shuffle(GAME.cards).slice(0, DECK_CARDS)
-                .map(function (c) { return { kind: 'card', id: c.id }; }),
+            deck: buildDeck(),
             // One variant per fixed day, drawn per run so the opening and the two
             // closing beats are not identical every time. Indices, not cards.
             scripted: {
@@ -135,22 +153,36 @@
         return pool.find(function (c) { return c.id === entry.id; }) || null;
     }
 
-    /* A quick fix drops a debt card into a later day of the same run. It replaces
-       the last remaining draw rather than extending the sprint, so the sprint stays
-       ten days. Late in the run there is no room left and nothing is inserted. */
+    function hasUnresolvedDebt() {
+        const currentSlot = Math.max(0, state.day - 2);
+        return state.deck.slice(currentSlot).some(function (entry) {
+            return entry.kind === 'debt';
+        });
+    }
+
+    // Deck index for day D is D-2, so the next day sits at state.day-1. Returns the
+    // first slot from `start` onward that is not already a consequence, or -1.
+    function freeDebtSlot(start) {
+        for (let i = Math.max(0, start); i < state.deck.length; i++) {
+            if (state.deck[i].kind !== 'debt') return i;
+        }
+        return -1;
+    }
+
+    /* A quick fix replaces the earliest available later draw with a unique debt
+       card. Keeping the consequence close leaves room for another quick fix later,
+       while the fixed scope and release choices on days nine and ten stay intact.
+       It lands two days out so the cause is out of sight by the time it returns; on
+       day seven the next day is the only room left, so it lands there instead. */
     function insertDebt() {
-        // Deck index for day D is D-2, so the next day sits at state.day-1.
-        // Land no earlier than the day after that, to keep the cause out of sight.
-        const minSlot = state.day;
-        const maxSlot = state.deck.length - 1;
-        if (minSlot > maxSlot) return;
         const fresh = GAME.debt.filter(function (d) { return state.usedDebt.indexOf(d.id) === -1; });
         if (!fresh.length) return;
+        let slot = freeDebtSlot(state.day);
+        if (slot < 0) slot = freeDebtSlot(state.day - 1);
+        if (slot < 0) return;
         const pick = fresh[Math.floor(Math.random() * fresh.length)];
         state.usedDebt.push(pick.id);
-        const slot = minSlot + Math.floor(Math.random() * (maxSlot - minSlot + 1));
-        state.deck.splice(slot, 0, { kind: 'debt', id: pick.id });
-        state.deck.pop();
+        state.deck[slot] = { kind: 'debt', id: pick.id };
     }
 
     function applyCosts(c) {
@@ -243,21 +275,28 @@
     /* Cost of walking away right now, scaled by the days left unplayed. */
     function earlyShipCost() {
         const skipped = TOTAL_DAYS - state.day;
-        return { f: SHIP_EARLY.f * skipped, r: SHIP_EARLY.r * skipped };
+        return {
+            t: SHIP_EARLY.t * skipped,
+            f: SHIP_EARLY.f * skipped,
+            r: SHIP_EARLY.r * skipped
+        };
     }
 
+    /* The focus and trust penalties are charged first and can end the run — walking
+       out can cost you the team or the project. The time penalty is charged only
+       after that check, so an early release can never read as "the deadline arrived
+       first" when you just shipped. Both are visible on the meters, so the rank stays
+       the plain sum the rules promise. */
     function finish(early) {
-        if (early) applyCosts(earlyShipCost());
+        if (early && hasUnresolvedDebt()) return;
+        const cost = early ? earlyShipCost() : null;
+        if (cost) applyCosts({ f: cost.f, r: cost.r });
         const lost = lostMeter();
         if (lost) {
             state.ending = { type: 'loss', meter: lost };
         } else {
-            // The meters stay truthful — that time really is unspent. It simply
-            // does not count toward the rank: those were days you did not work,
-            // not efficiency. Deducted here rather than from state.m so an early
-            // ship can never produce a nonsensical "time ran out" ending.
-            const banked = early ? (TOTAL_DAYS - state.day) * DAY_BUDGET : 0;
-            const total = Math.max(0, state.m.t - banked) + state.m.f + state.m.r;
+            if (cost) applyCosts({ t: cost.t });
+            const total = state.m.t + state.m.f + state.m.r;
             let idx = 0;
             if (state.scope && total >= 175) idx = 2;
             else if (total >= 130) idx = 1;
@@ -433,21 +472,32 @@
 
     function renderPlay() {
         const c = GAME.chrome;
-        const card = cardOf(entryForDay(state.day));
+        const entry = entryForDay(state.day);
+        const card = cardOf(entry);
+        const debtReturn = entry.kind === 'debt'
+            ? '<p class="game-debt-return">' + tr(c.debtReturnBadge) + '</p>'
+            : '';
 
-        const canShipNow = state.chosen === null && state.day >= SHIP_FROM_DAY && state.day < TOTAL_DAYS;
+        const shipAvailable = state.chosen === null &&
+            state.day >= SHIP_FROM_DAY && state.day < TOTAL_DAYS;
+        const debtBlocksShip = shipAvailable && hasUnresolvedDebt();
+        const canShipNow = shipAvailable && !debtBlocksShip;
         // Pulse only the first time the option shows up. Flipping the flag here
         // rather than in advance() keeps it to one place and survives re-renders.
         const firstSight = canShipNow && !state.shipSeen;
         if (firstSight) state.shipSeen = true;
-        const shipNow = canShipNow
+        const shipNow = debtBlocksShip
             ? '<div class="game-shipnow">' +
+                  '<span class="game-shipnow__blocked"><i class="fas fa-lock"></i>' +
+                      tr(c.shipNowDebtHint) + '</span>' +
+              '</div>'
+            : canShipNow ? '<div class="game-shipnow">' +
                   '<button type="button" class="game-shipnow__btn' +
                       (firstSight ? ' game-shipnow__btn--new' : '') + '" data-action="shipnow">' +
                       '<span>' + tr(c.shipNowBtn) + '</span>' +
                       costChips(earlyShipCost()) +
                   '</button>' +
-                  '<span>' + tr(c.shipNowHint) + '</span>' +
+                  '<span class="game-shipnow__hint">' + tr(c.shipNowHint) + '</span>' +
               '</div>'
             : '';
 
@@ -462,6 +512,7 @@
                     renderMeters() +
                 '</section>' +
                 '<article class="game-card">' +
+                    debtReturn +
                     '<h2>' + tr(card.title) + '</h2>' +
                     '<p class="game-card__text">' + renderText(tr(card.text)) + '</p>' +
                     renderAi(card) +
