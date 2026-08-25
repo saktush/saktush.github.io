@@ -3,6 +3,9 @@
     --muted: #5b5b5b;
     --soft: #f7f7f5;
     --paper: #ffffff;
+    --on-primary: #ffffff;
+    --tag-surface: #ffffff;
+    --tag-text: #5b5b5b;
     --line: #e6e6e2;
     --field: #f1f1ee;
     --dark: #111816;
@@ -27,6 +30,9 @@
     --muted: #a8a8a6;
     --soft: #1a1a18;
     --paper: #262624;
+    --on-primary: #ffffff;
+    --tag-surface: #323230;
+    --tag-text: #f0f0ee;
     --line: #3a3a38;
     --field: #323230;
     --dark: #0d0d0c;
@@ -331,8 +337,8 @@ p {
 .hero-tags span,
 .case-meta span {
     border: 1px solid var(--line);
-    background: rgba(255, 255, 255, 0.8);
-    color: var(--muted);
+    background: var(--tag-surface);
+    color: var(--tag-text);
     border-radius: 999px;
     padding: 6px 10px;
     font-size: 0.82rem;
@@ -366,7 +372,7 @@ p {
 }
 
 .btn-primary {
-    color: var(--paper);
+    color: var(--on-primary);
     background: var(--green);
 }
 
