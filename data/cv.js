@@ -45,6 +45,25 @@ window.CV = {
 
     cases: [
         {
+            id: 'teamstorm-mcp',
+            tags: ['Open Source Contribution', 'MCP · TeamStorm Public API · TypeScript'],
+            title: {
+                ru: 'Вклад в TeamStorm MCP Server',
+                en: 'TeamStorm MCP Server contribution'
+            },
+            desc: {
+                ru: 'Развиваю публичную версию существующего MCP-сервера с открытым исходным кодом для TeamStorm. Сначала исправил авторизацию по токену и сетевую конфигурацию в upstream-проекте madebyearth/teamstorm-mcp-server (исходный автор — madebyearth), затем расширил покрытие Public API в saktush/teamstorm-mcp-server: Agile и спринты, документы, портфели и атрибуты.',
+                en: 'I maintain a public version of an existing open-source MCP server for TeamStorm. I first contributed an auth/token/network fix to the upstream madebyearth/teamstorm-mcp-server project (original author: madebyearth), then expanded Public API coverage in saktush/teamstorm-mcp-server across Agile and sprints, documents, portfolios, and attributes.'
+            },
+            result: {
+                ru: 'Добавил модульные и интеграционные тесты, типизированное форматирование, ограничения размера ответа и времени выполнения, телеметрию, документацию по развёртыванию и CI/CD. MIT-лицензия и указание upstream-авторства сохранены.',
+                en: 'Added unit and integration tests, typed formatting, response-size and deadline controls, telemetry, deployment docs, and CI/CD. The MIT license and upstream credit are preserved.'
+            },
+            href: 'https://github.com/saktush/teamstorm-mcp-server',
+            cta: { ru: 'Открыть публичный репозиторий', en: 'View public repository' },
+            wide: true
+        },
+        {
             tags: ['AI Ops', 'Python · Telegram · Ollama'],
             title: {
                 ru: 'AI-анализ рабочих Telegram-чатов',

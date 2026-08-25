@@ -34,13 +34,18 @@ function renderProjects(lang) {
 function renderCases(lang) {
     const grid = document.querySelector('.case-grid');
     if (!grid || !window.CV) return;
-    grid.innerHTML = window.CV.cases.map((c, i) => {
-        const span = c.wide ? 12 : (CASE_SPANS[i % CASE_SPANS.length] || 6);
+    let standardCaseIndex = 0;
+    grid.innerHTML = window.CV.cases.map((c) => {
+        const span = c.wide ? 12 : (CASE_SPANS[standardCaseIndex++ % CASE_SPANS.length] || 6);
         const meta = c.tags.map((t) => `<span>${t}</span>`).join('');
+        const link = c.href
+            ? `<a class="case-link" href="${c.href}" target="_blank" rel="noopener noreferrer">${c.cta[lang]} <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>`
+            : '';
         return `<article class="case-card tile span-${span}">
             <div class="case-meta">${meta}</div>
             <h3>${c.title[lang]}</h3>
             <p>${c.desc[lang]} <strong>${c.result[lang]}</strong></p>
+            ${link}
         </article>`;
     }).join('');
 }

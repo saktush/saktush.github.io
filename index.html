@@ -63,8 +63,8 @@
                 <span class="secret-dot" aria-hidden="true"></span>
             </a>
             <ul class="nav-menu">
-                <li><a href="#projects" class="nav-link" data-i18n="nav.projects">Проекты</a></li>
                 <li><a href="#work" class="nav-link" data-i18n="nav.work">Кейсы</a></li>
+                <li><a href="#projects" class="nav-link" data-i18n="nav.projects">Лаборатория</a></li>
                 <li><a href="#approach" class="nav-link" data-i18n="nav.approach">Подход</a></li>
                 <li><a href="#experience" class="nav-link" data-i18n="nav.experience">Опыт</a></li>
                 <li><a href="#contact" class="nav-link" data-i18n="nav.contact">Контакты</a></li>
@@ -125,12 +125,24 @@
             </div>
         </section>
 
+        <section id="work" class="work">
+            <div class="container">
+                <div class="section-head">
+                    <p class="section-kicker" data-i18n="work.kicker">Selected Work</p>
+                    <h2 data-i18n="work.title">Кейсы из рабочих и приватных проектов в публичном формате.</h2>
+                    <p data-i18n="work.subtitle">Без закрытых деталей: только задача, подход и практический результат.</p>
+                </div>
+
+                <div class="case-grid bento-grid"><!-- rendered from data/cv.js --></div>
+            </div>
+        </section>
+
         <section id="projects" class="projects">
             <div class="container">
                 <div class="section-head">
-                    <p class="section-kicker" data-i18n="projects.kicker">Projects</p>
-                    <h2 data-i18n="projects.title">Что можно попробовать прямо сейчас</h2>
-                    <p data-i18n="projects.subtitle">Собраны в свободное время, живут публично и работают без моего участия.</p>
+                    <p class="section-kicker" data-i18n="projects.kicker">Playground</p>
+                    <h2 data-i18n="projects.title">Эксперименты, которые можно попробовать</h2>
+                    <p data-i18n="projects.subtitle">Игра, автоматизация и локальный ассистент — side projects, собранные для проверки идей.</p>
                 </div>
 
                 <div class="project-grid bento-grid"><!-- rendered from data/cv.js --></div>
@@ -147,18 +159,6 @@
                     <p data-i18n="intro.p1">Без лишней бюрократии: собрать факты, согласовать критерии результата, запустить первую версию и улучшать ее по обратной связи.</p>
                     <p data-i18n="intro.p2">За 10 лет прошел путь от технического директора шоу до пресейла, руководства инженерной группой и разработки инструментов на Python, JavaScript, SQL, REST API и AI. Часть этого опыта теперь живёт публично — в проектах выше.</p>
                 </div>
-            </div>
-        </section>
-
-        <section id="work" class="work">
-            <div class="container">
-                <div class="section-head">
-                    <p class="section-kicker" data-i18n="work.kicker">Selected Work</p>
-                    <h2 data-i18n="work.title">Кейсы из рабочих и приватных проектов в публичном формате.</h2>
-                    <p data-i18n="work.subtitle">Без закрытых деталей: только задача, подход и практический результат.</p>
-                </div>
-
-                <div class="case-grid bento-grid"><!-- rendered from data/cv.js --></div>
             </div>
         </section>
 

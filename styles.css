@@ -617,6 +617,24 @@ section {
     font-size: 0.95rem;
 }
 
+.case-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 18px;
+    color: var(--green-dark);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.case-link:hover {
+    text-decoration: underline;
+}
+
+:root[data-theme="dark"] .case-link {
+    color: #5fbf8e;
+}
+
 /* Projects: clickable cards (<a> or <button>) built on the case-card look. */
 .projects {
     background: var(--paper);
