@@ -18,7 +18,7 @@ window.CV = {
         },
         {
             span: 7,
-            image: 'private/ai-news-logo.jpg',
+            image: 'assets/ai-news-logo.jpg',
             tags: ['AI Content', 'n8n · LLM · Telegram'],
             title: { ru: 'ИИ Вести', en: 'AI Vesti' },
             desc: {
