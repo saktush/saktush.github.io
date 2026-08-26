@@ -34,18 +34,25 @@ function renderProjects(lang) {
 function renderCases(lang) {
     const grid = document.querySelector('.case-grid');
     if (!grid || !window.CV) return;
+    const labels = lang === 'en'
+        ? { task: 'Context', contribution: 'My contribution', result: 'Result', proof: 'Proof' }
+        : { task: 'Задача', contribution: 'Мой вклад', result: 'Результат', proof: 'Подтверждение' };
     let standardCaseIndex = 0;
     grid.innerHTML = window.CV.cases.map((c) => {
         const span = c.wide ? 12 : (CASE_SPANS[standardCaseIndex++ % CASE_SPANS.length] || 6);
         const meta = c.tags.map((t) => `<span>${t}</span>`).join('');
-        const link = c.href
-            ? `<a class="case-link" href="${c.href}" target="_blank" rel="noopener noreferrer">${c.cta[lang]} <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>`
-            : '';
-        return `<article class="case-card tile span-${span}">
+        const proof = c.proof.kind === 'public'
+            ? `<a class="case-proof case-proof-public" href="${c.proof.href}" target="_blank" rel="noopener noreferrer">${c.proof.label[lang]} <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>`
+            : `<span class="case-proof case-proof-private">${c.proof.label[lang]}</span>`;
+        return `<article class="case-card tile span-${span}" data-case-id="${c.id}">
             <div class="case-meta">${meta}</div>
             <h3>${c.title[lang]}</h3>
-            <p>${c.desc[lang]} <strong>${c.result[lang]}</strong></p>
-            ${link}
+            <dl class="case-evidence">
+                <div><dt>${labels.task}</dt><dd>${c.desc[lang]}</dd></div>
+                <div><dt>${labels.contribution}</dt><dd>${c.contribution[lang]}</dd></div>
+                <div><dt>${labels.result}</dt><dd>${c.result[lang]}</dd></div>
+                <div><dt>${labels.proof}</dt><dd>${proof}</dd></div>
+            </dl>
         </article>`;
     }).join('');
 }

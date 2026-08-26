@@ -617,21 +617,57 @@ section {
     font-size: 0.95rem;
 }
 
-.case-link {
+.case-evidence {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+}
+
+.case-card.span-12 .case-evidence {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.case-evidence dt {
+    color: var(--muted);
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.case-evidence dd {
+    margin: 3px 0 0;
+    line-height: 1.5;
+    font-size: 0.91rem;
+}
+
+.case-proof {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    margin-top: 18px;
+    gap: 7px;
     color: var(--green-dark);
+    font-size: 0.84rem;
     font-weight: 700;
+}
+
+.case-proof-public {
     text-decoration: none;
 }
 
-.case-link:hover {
+.case-proof-public:hover {
     text-decoration: underline;
 }
 
-:root[data-theme="dark"] .case-link {
+.case-proof-private {
+    padding: 5px 8px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--soft);
+    color: var(--muted);
+    font-weight: 600;
+}
+
+:root[data-theme="dark"] .case-proof-public {
     color: #5fbf8e;
 }
 
@@ -1241,6 +1277,10 @@ section {
     .case-card,
     .case-card.span-12 {
         min-height: auto;
+    }
+
+    .case-card.span-12 .case-evidence {
+        grid-template-columns: 1fr;
     }
 
     .experience-row,

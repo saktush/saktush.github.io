@@ -52,90 +52,155 @@ window.CV = {
                 en: 'TeamStorm MCP Server contribution'
             },
             desc: {
-                ru: 'Развиваю публичную версию существующего MCP-сервера с открытым исходным кодом для TeamStorm. Сначала исправил авторизацию по токену и сетевую конфигурацию в upstream-проекте madebyearth/teamstorm-mcp-server (исходный автор — madebyearth), затем расширил покрытие Public API в saktush/teamstorm-mcp-server: Agile и спринты, документы, портфели и атрибуты.',
-                en: 'I maintain a public version of an existing open-source MCP server for TeamStorm. I first contributed an auth/token/network fix to the upstream madebyearth/teamstorm-mcp-server project (original author: madebyearth), then expanded Public API coverage in saktush/teamstorm-mcp-server across Agile and sprints, documents, portfolios, and attributes.'
+                ru: 'Существующему MCP-серверу с открытым исходным кодом для TeamStorm требовались исправления подключения и более широкое покрытие Public API.',
+                en: 'An existing open-source MCP server for TeamStorm needed connection fixes and broader Public API coverage.'
+            },
+            contribution: {
+                ru: 'Исправил авторизацию по токену и сетевую конфигурацию в upstream madebyearth/teamstorm-mcp-server (исходный автор — madebyearth), затем расширил публичную версию: Agile и спринты, документы, портфели, атрибуты, тесты и эксплуатационные ограничения.',
+                en: 'Contributed an auth/token/network fix to upstream madebyearth/teamstorm-mcp-server (original author: madebyearth), then extended the public version with Agile and sprints, documents, portfolios, attributes, tests, and operational controls.'
             },
             result: {
-                ru: 'Добавил модульные и интеграционные тесты, типизированное форматирование, ограничения размера ответа и времени выполнения, телеметрию, документацию по развёртыванию и CI/CD. MIT-лицензия и указание upstream-авторства сохранены.',
-                en: 'Added unit and integration tests, typed formatting, response-size and deadline controls, telemetry, deployment docs, and CI/CD. The MIT license and upstream credit are preserved.'
+                ru: 'Публичный репозиторий на TypeScript содержит модульные и интеграционные тесты, типизированное форматирование, ограничения размера ответа и времени выполнения, телеметрию, документацию по развёртыванию и CI. MIT-лицензия и указание upstream-авторства сохранены.',
+                en: 'The public TypeScript repository contains unit and integration tests, typed formatting, response-size and deadline controls, telemetry, deployment docs, and CI. The MIT license and upstream credit are preserved.'
             },
-            href: 'https://github.com/saktush/teamstorm-mcp-server',
-            cta: { ru: 'Открыть публичный репозиторий', en: 'View public repository' },
+            proof: {
+                kind: 'public',
+                label: { ru: 'Публичный репозиторий', en: 'Public repository' },
+                href: 'https://github.com/saktush/teamstorm-mcp-server'
+            },
             wide: true
         },
         {
+            id: 'chat-analysis',
             tags: ['AI Ops', 'Python · Telegram · Ollama'],
             title: {
                 ru: 'AI-анализ рабочих Telegram-чатов',
                 en: 'AI analysis for work Telegram chats'
             },
             desc: {
-                ru: 'Инструмент выгружает историю чатов, бережно обходит лимиты Telegram, считает активность и формирует AI-отчеты по требованиям, рискам и незакрытым темам.',
-                en: 'A tool that exports chat history, respects Telegram limits, measures activity, and produces AI reports on requirements, risks, and unresolved topics.'
+                ru: 'Нужно было собрать из истории рабочих чатов требования, риски и незакрытые темы, не нарушая ограничения Telegram.',
+                en: 'The goal was to surface requirements, risks, and unresolved topics from work-chat history while respecting Telegram limits.'
+            },
+            contribution: {
+                ru: 'Спроектировал Python-пайплайн выгрузки, контроля лимитов, расчёта активности и подготовки контекста для локального AI-анализа.',
+                en: 'Designed a Python pipeline for export, rate-limit handling, activity summaries, and context preparation for local AI analysis.'
             },
             result: {
-                ru: 'Снизил ручной анализ на 85%.',
-                en: 'Reduced manual analysis effort by 85%.'
+                ru: 'Рабочий пайплайн формирует структурированный отчёт с требованиями, рисками и незакрытыми темами из выгрузки чата.',
+                en: 'The working pipeline turns a chat export into a structured report of requirements, risks, and unresolved topics.'
+            },
+            proof: {
+                kind: 'private',
+                label: {
+                    ru: 'Приватный кейс · детали без закрытых данных',
+                    en: 'Private case · details without confidential data'
+                }
             }
         },
         {
+            id: 'knowledge-assistant',
             tags: ['Knowledge', 'FastAPI · LangChain · Elasticsearch'],
             title: {
                 ru: 'Ассистент по внутренней документации',
                 en: 'Internal documentation assistant'
             },
             desc: {
-                ru: 'RAG-контур: парсинг, очистка, индексация базы знаний и интерфейс вопрос-ответ для команды, которой нужен быстрый доступ к документации.',
-                en: 'A RAG loop with parsing, cleaning, knowledge-base indexing, and a Q&A interface for teams that need fast access to product documentation.'
+                ru: 'Команде требовался единый сценарий поиска ответов по разрозненной внутренней документации.',
+                en: 'The team needed a single way to retrieve answers from fragmented internal documentation.'
+            },
+            contribution: {
+                ru: 'Собрал RAG-прототип: парсинг, очистку, индексацию базы знаний и интерфейс вопрос-ответ.',
+                en: 'Built a RAG prototype covering parsing, cleaning, knowledge-base indexing, and a Q&A interface.'
             },
             result: {
-                ru: 'Сократил время поиска информации в 12 раз.',
-                en: 'Cut information lookup time by 12x.'
+                ru: 'Собран воспроизводимый прототип полного цикла: от загрузки документов до ответа с найденным контекстом.',
+                en: 'A reproducible end-to-end prototype takes source documents through ingestion to an answer with retrieved context.'
+            },
+            proof: {
+                kind: 'private',
+                label: {
+                    ru: 'Приватный кейс · детали без закрытых данных',
+                    en: 'Private case · details without confidential data'
+                }
             }
         },
         {
+            id: 'tracker-export',
             tags: ['Data Export', 'REST API · CSV · JSON'],
             title: {
                 ru: 'Экспорт и нормализация данных из трекера',
                 en: 'Tracker data export and normalization'
             },
             desc: {
-                ru: 'Слой моделей и экспортеров для выгрузки задач, проектов, пользователей, времени и связей в форматы для аналитики, миграций и отчетности.',
-                en: 'Model and exporter layer for issues, projects, users, time entries, and relations in analysis-, migration-, and reporting-friendly formats.'
+                ru: 'Для аналитики и миграций требовалась согласованная выгрузка связанных сущностей трекера.',
+                en: 'Analytics and migrations required a consistent export of related tracker entities.'
+            },
+            contribution: {
+                ru: 'Спроектировал модели и экспортёры для задач, проектов, пользователей, трудозатрат и связей через REST API.',
+                en: 'Designed models and exporters for issues, projects, users, time entries, and relations over the REST API.'
             },
             result: {
-                ru: 'Автоматизировал процесс, который занимал 8 часов ручной работы в неделю.',
-                en: 'Automated a process that took 8 hours of manual work per week.'
+                ru: 'Слой экспорта формирует нормализованные CSV и JSON для последующей аналитики, отчётности или миграции.',
+                en: 'The export layer produces normalized CSV and JSON for downstream analysis, reporting, or migration.'
+            },
+            proof: {
+                kind: 'private',
+                label: {
+                    ru: 'Приватный кейс · детали без закрытых данных',
+                    en: 'Private case · details without confidential data'
+                }
             }
         },
         {
+            id: 'dsp-remote-control',
             tags: ['Hardware API', 'UDP · DSP · Python'],
             title: {
-                ru: 'Remote-control tooling для DSP-процессоров',
+                ru: 'Инструменты удалённого управления DSP-процессорами',
                 en: 'Remote-control tooling for DSP processors'
             },
             desc: {
-                ru: 'Драйвер и примеры управления аудиопроцессорами: уровни, mute, матрица маршрутизации, опрос состояния и команды по протоколу устройства.',
-                en: 'Driver and examples for audio processor control: levels, mutes, routing matrix, state polling, and device-protocol commands.'
+                ru: 'Для Exelltech DSP ELT404/808/1616(D) требовались воспроизводимые примеры программного управления по протоколу устройства.',
+                en: 'Exelltech DSP ELT404/808/1616(D) needed reproducible examples of programmatic control over the device protocol.'
+            },
+            contribution: {
+                ru: 'В публичном репозитории реализовал UDP-подключение, ASCII-команды, модели Channel/Matrix/Processor, методы сцен, матрицы, усиления и управления, а также тесты и API-справочник.',
+                en: 'In the public repository, implemented UDP connectivity, the ASCII command set, Channel/Matrix/Processor models, scene, matrix, gain, and control methods, plus tests and API reference.'
             },
             result: {
-                ru: 'Включен в стандартный процесс настройки 40+ инсталляций.',
-                en: 'Included in standard setup process for 40+ installations.'
+                ru: 'Публичная база знаний и примеры кода на Python позволяют изучить и проверить управление поддерживаемыми DSP-моделями.',
+                en: 'The public Python knowledge base and code samples make control of the supported DSP models inspectable and testable.'
+            },
+            proof: {
+                kind: 'public',
+                label: { ru: 'Публичный репозиторий', en: 'Public repository' },
+                href: 'https://github.com/saktush/Exelltech_remote_control'
             }
         },
         {
+            id: 'telegram-catalog',
             tags: ['Bot Product', 'Telegram · API · DB'],
             title: {
                 ru: 'Каталог продуктов внутри Telegram',
                 en: 'Product catalog inside Telegram'
             },
             desc: {
-                ru: 'Бот для поиска, навигации и показа карточек товаров из внешнего API с локальным кешем и понятной кнопочной логикой.',
-                en: 'A bot for product search, navigation, and item cards from an external API with local cache and button-driven user flows.'
+                ru: 'Нужен был компактный Telegram-сценарий поиска и просмотра товаров из внешнего API.',
+                en: 'The task was to provide a compact Telegram flow for finding and viewing products from an external API.'
+            },
+            contribution: {
+                ru: 'Собрал кнопочную навигацию, поиск, карточки товаров, интеграцию с API и локальный кеш.',
+                en: 'Built button-driven navigation, search, product cards, API integration, and a local cache.'
             },
             result: {
-                ru: 'Обработал 2500+ запросов в первый месяц без сбоев.',
-                en: 'Processed 2500+ requests in first month without incidents.'
+                ru: 'Рабочий сценарий в боте проводит пользователя от поискового запроса до карточки товара из внешнего API.',
+                en: 'The working bot flow takes a user from a search query to a product card sourced from the external API.'
+            },
+            proof: {
+                kind: 'private',
+                label: {
+                    ru: 'Приватный кейс · детали без закрытых данных',
+                    en: 'Private case · details without confidential data'
+                }
             },
             wide: true
         }
