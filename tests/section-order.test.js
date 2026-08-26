@@ -514,23 +514,23 @@ function assertLocalAnchor(source, href, label) {
     assert.equal(openingTagsWithId(html, href.slice(1)).length, 1, `${href} must resolve to exactly one target`);
 }
 
-test('home, selected work, and playground are the first three top-level main sections', () => {
-    for (const id of ['home', 'work', 'projects']) {
+test('home, selected work, offers, and playground are the first four top-level main sections', () => {
+    for (const id of ['home', 'work', 'offers', 'projects']) {
         const tags = openingTagsWithId(html, id);
         assert.equal(tags.length, 1, `expected exactly one id="${id}"`);
         assert.equal(tags[0][1].toLowerCase(), 'section', `#${id} must be a section`);
     }
-    assert.deepEqual(topLevelSectionIds(html).slice(0, 3), ['home', 'work', 'projects']);
+    assert.deepEqual(topLevelSectionIds(html).slice(0, 4), ['home', 'work', 'offers', 'projects']);
 });
 
 test('top-level section order rejects an intervening section but ignores nested sections and comments', () => {
     const fixture = `<main>
         <section id="home"><div><section id="nested"></section></div></section>
         <!-- <section id="commented"></section> -->
-        <section id="intruder"></section><section id="work"></section><section id="projects"></section>
+        <section id="intruder"></section><section id="work"></section><section id="offers"></section><section id="projects"></section>
     </main>`;
-    assert.deepEqual(topLevelSectionIds(fixture).slice(0, 3), ['home', 'intruder', 'work']);
-    assert.notDeepEqual(topLevelSectionIds(fixture).slice(0, 3), ['home', 'work', 'projects']);
+    assert.deepEqual(topLevelSectionIds(fixture).slice(0, 4), ['home', 'intruder', 'work', 'offers']);
+    assert.notDeepEqual(topLevelSectionIds(fixture).slice(0, 4), ['home', 'work', 'offers', 'projects']);
 });
 
 test('navigation and hero preserve resolvable work and playground anchors', () => {

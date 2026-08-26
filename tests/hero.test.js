@@ -13,7 +13,7 @@ const expectedHero = {
         'hero.title': 'Превращаю сложные B2B‑процессы в работающие инструменты',
         'hero.summary': 'Проектирую внутренние продукты, автоматизацию и интеграции: от discovery и API до внедрения. Соединяю потребности пользователей, бизнес-контекст и инженерную реализацию.',
         'hero.availability': 'Открыт к новым продуктовым инженерным ролям и точечным консультациям.',
-        'hero.cta_primary': 'Обсудить роль или задачу',
+        'hero.cta_primary': 'Обсудить роль',
         'hero.cta_secondary': 'Смотреть инженерные кейсы',
     },
     en: {
@@ -21,7 +21,7 @@ const expectedHero = {
         'hero.title': 'I turn complex B2B processes into tools that work',
         'hero.summary': 'I design internal products, automation, and integrations from discovery and API design through rollout. I connect user needs, business context, and engineering implementation.',
         'hero.availability': 'Open to product engineering roles and focused consulting engagements.',
-        'hero.cta_primary': 'Discuss a role or problem',
+        'hero.cta_primary': 'Discuss a role',
         'hero.cta_secondary': 'View engineering cases',
     },
 };
@@ -146,6 +146,15 @@ test('hero data stays declarative, unique, and is checked without executing repo
             assert.equal(declaredI18nValue(lang, key), value, `${lang}.${key}`);
         }
     }
+});
+
+test('combined hero CTA mutation is rejected by both localized data and fallback contracts', () => {
+    const combinedLabel = 'Обсудить роль или задачу';
+    const mutatedLocale = localeSources.ru.replace("'hero.cta_primary': 'Обсудить роль'", `'hero.cta_primary': '${combinedLabel}'`);
+    assert.notEqual(i18nDeclarations(mutatedLocale, 'hero.cta_primary')[0], expectedHero.ru['hero.cta_primary']);
+
+    const mutatedHero = heroHtml.replace('>Обсудить роль</span>', `>${combinedLabel}</span>`);
+    assert.notEqual(normalizeText(mutatedHero.match(/data-i18n=["']hero\.cta_primary["'][^>]*>([\s\S]*?)<\/span>/i)[1]), expectedHero.ru['hero.cta_primary']);
 });
 
 test('static hero fallback matches Russian i18n and preserves four skill tags and the system visual', () => {
