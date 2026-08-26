@@ -120,6 +120,10 @@ function applyI18n(lang) {
         const key = el.getAttribute('data-i18n');
         if (dict[key] != null) el.textContent = dict[key];
     });
+    document.querySelectorAll('[data-i18n-aria-label]').forEach((el) => {
+        const key = el.getAttribute('data-i18n-aria-label');
+        if (dict[key] != null) el.setAttribute('aria-label', dict[key]);
+    });
     document.querySelectorAll('.lang-toggle').forEach((btn) => {
         btn.classList.toggle('active', btn.getAttribute('data-lang') === lang);
     });
@@ -163,8 +167,6 @@ document.querySelectorAll('.theme-toggle').forEach((btn) => {
 
 /* ---- actions ---- */
 
-document.getElementById('contact-print').addEventListener('click', () => window.print());
-
 // Project cards are re-rendered on every language switch, so delegate.
 document.querySelector('.project-grid').addEventListener('click', (event) => {
     const card = event.target.closest('[data-action="assistant"]');
@@ -173,15 +175,21 @@ document.querySelector('.project-grid').addEventListener('click', (event) => {
 
 document.getElementById('contact-copy').addEventListener('click', async (event) => {
     const button = event.currentTarget;
+    const status = document.getElementById('contact-status');
     const email = 'sergey.aktush@gmail.com';
     const dict = I18N[localStorage.getItem(LANG_STORAGE_KEY) || 'ru'] || I18N.ru;
     try {
         await navigator.clipboard.writeText(email);
         const oldText = button.querySelector('span').textContent;
         button.querySelector('span').textContent = dict.toastCopied;
-        setTimeout(() => { button.querySelector('span').textContent = oldText; }, 1200);
+        status.textContent = dict.toastCopied;
+        setTimeout(() => {
+            button.querySelector('span').textContent = oldText;
+            status.textContent = '';
+        }, 1200);
     } catch (_) {
-        window.prompt('Copy email:', email);
+        status.textContent = dict['contact.copyFallback'];
+        window.prompt(dict['contact.copyPrompt'], email);
     }
 });
 
@@ -190,39 +198,80 @@ document.getElementById('contact-copy').addEventListener('click', async (event) 
 const logo = document.getElementById('site-logo');
 const modal = document.getElementById('easter-egg-modal');
 const easterLink = document.getElementById('easter-link');
+const modalClose = modal.querySelector('.modal-close');
 let clickCount = 0;
 let clickResetTimer = null;
+let modalTrigger = null;
 const REQUIRED_CLICKS = 7;
 const RESET_AFTER_MS = 1400;
 
-function openModal() {
+function openModal(trigger) {
     const secretHref = String.fromCharCode(109,97,110,117,97,108,45,97,109,110,101,122,105,97,118,112,110,46,104,116,109,108);
     easterLink.setAttribute('href', secretHref);
+    modalTrigger = trigger instanceof HTMLElement ? trigger : document.activeElement;
+    modal.hidden = false;
+    modal.removeAttribute('inert');
     modal.classList.add('open');
     modal.setAttribute('aria-hidden', 'false');
-    modal.querySelector('a, button').focus();
+    modalClose.focus();
 }
 
 function closeModal() {
     modal.classList.remove('open');
     modal.setAttribute('aria-hidden', 'true');
-    logo.focus();
+    modal.setAttribute('inert', '');
+    modal.hidden = true;
+    const focusTarget = modalTrigger && modalTrigger.isConnected ? modalTrigger : logo;
+    modalTrigger = null;
+    focusTarget.focus();
 }
 
-logo.addEventListener('click', () => {
+function getModalFocusables() {
+    return [...modal.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+        .filter((element) => element.getClientRects().length > 0);
+}
+
+function trapModalFocus(event) {
+    if (!modal.classList.contains('open')) return;
+    if (event.key === 'Escape') {
+        event.preventDefault();
+        closeModal();
+        return;
+    }
+    if (event.key !== 'Tab') return;
+
+    const focusables = getModalFocusables();
+    if (focusables.length === 0) {
+        event.preventDefault();
+        modalClose.focus();
+        return;
+    }
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (focusables.length === 1) {
+        event.preventDefault();
+        first.focus();
+    } else if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+    }
+}
+
+logo.addEventListener('click', (event) => {
     clickCount += 1;
     if (clickResetTimer) clearTimeout(clickResetTimer);
     clickResetTimer = setTimeout(() => { clickCount = 0; }, RESET_AFTER_MS);
     if (clickCount >= REQUIRED_CLICKS) {
         clickCount = 0;
         clearTimeout(clickResetTimer);
-        openModal();
+        openModal(event.currentTarget);
     }
 });
 
 modal.addEventListener('click', (event) => {
     if (event.target.closest('[data-modal-close]')) closeModal();
 });
-document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && modal.classList.contains('open')) closeModal();
-});
+modal.addEventListener('keydown', trapModalFocus);
