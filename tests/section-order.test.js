@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
@@ -8,6 +9,20 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const i18nSource = fs.readFileSync(path.join(root, 'data/i18n.js'), 'utf8');
 const cvSource = fs.readFileSync(path.join(root, 'data/cv.js'), 'utf8');
 const mainSource = fs.readFileSync(path.join(root, 'scripts/main.js'), 'utf8');
+const forbiddenTokenDigests = new Set([
+    'e903fdf15e6e1f8e74656b4be6a3b02feb245e6495625e8e50dfdd9c3f8e71c4',
+    'c87df964129de941809b7f34b0b21eac71749e139ab189c8b1e044ad97d79e97',
+    'a314e649e25c50ee597a477155599e2bcaa569c2844cbc90a68589517e206950',
+    '1dbb65f773a1f0da4b07f5e7d09494e267cbc3b38b7fff8fa372da09e5b9f677',
+]);
+
+function assertNoForbiddenIdentifiers(source, digests = forbiddenTokenDigests) {
+    const tokens = source.toLowerCase().match(/[a-z0-9]+(?:[-_][a-z0-9]+)*/g) || [];
+    for (const token of tokens) {
+        const digest = crypto.createHash('sha256').update(token).digest('hex');
+        assert.equal(digests.has(digest), false, 'content contains a forbidden private identifier');
+    }
+}
 
 function attributes(tag) {
     return Object.fromEntries([...tag.matchAll(/([\w:-]+)\s*=\s*(["'])(.*?)\2/g)].map((match) => [match[1], match[3]]));
@@ -336,7 +351,7 @@ function assertCaseEvidenceContract(source) {
 
     const visibleStrings = staticStringValues(caseArray.source).join('\n');
     assert.doesNotMatch(visibleStrings, /85\s*%|\b12\s*x\b|8\s*(?:hours?|час(?:ов|а)?)\s*(?:\/|в)\s*(?:week|недел)|40\s*\+|2500\s*\+/i);
-    assert.doesNotMatch(visibleStrings, /tg_analyzer|chat_to_knowledge_engine|teamstorm-api-examples|telebot_digis/i);
+    assertNoForbiddenIdentifiers(visibleStrings);
 }
 
 function namedFunctionSource(source, name) {
@@ -582,7 +597,7 @@ test('the first professional case honestly attributes the TeamStorm MCP contribu
     assert.match(teamStormSource, /MCP · TeamStorm Public API · TypeScript/);
 
     assert.doesNotMatch(teamStormSource, /created from scratch|создал(?:а)?\s+с\s+нуля/i);
-    assert.doesNotMatch(teamStormSource, /teamstorm-api-examples/i);
+    assertNoForbiddenIdentifiers(teamStormSource);
     assert.doesNotMatch(teamStormSource, /\b\d+\s+tools?\b|\b\d+\s+инструмент/i);
 });
 
@@ -590,7 +605,7 @@ test('all cases expose structured evidence with allowlisted public and linkless 
     assertCaseEvidenceContract(cvSource);
 });
 
-test('case evidence scanner fails closed for duplicate ids, private href, unsupported metrics, and real private names', () => {
+test('case evidence scanner fails closed for duplicate ids, private href, unsupported metrics, and forbidden identifiers', () => {
     const duplicateId = cvSource.replace("id: 'chat-analysis'", "id: 'teamstorm-mcp'");
     assert.throws(() => assertCaseEvidenceContract(duplicateId), /unique/);
 
@@ -630,10 +645,11 @@ test('case evidence scanner fails closed for duplicate ids, private href, unsupp
     const unsupportedMetric = cvSource.replace('Рабочий пайплайн', 'Снизил ручной анализ на 85%. Рабочий пайплайн');
     assert.throws(() => assertCaseEvidenceContract(unsupportedMetric));
 
-    const privateName = cvSource.replace('Рабочий пайплайн', 'tg_analyzer: рабочий пайплайн');
-    assert.throws(() => assertCaseEvidenceContract(privateName));
+    const syntheticIdentifier = 'private-repository-fixture';
+    const syntheticDigests = new Set([crypto.createHash('sha256').update(syntheticIdentifier).digest('hex')]);
+    assert.throws(() => assertNoForbiddenIdentifiers(`safe ${syntheticIdentifier} safe`, syntheticDigests));
 
-    const commentDecoys = cvSource.replace('cases: [', 'cases: [ /* 85%, tg_analyzer, href: private */');
+    const commentDecoys = cvSource.replace('cases: [', 'cases: [ /* 85%, href: private */');
     assert.doesNotThrow(() => assertCaseEvidenceContract(commentDecoys));
 });
 

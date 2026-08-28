@@ -6,10 +6,14 @@ const test = require('node:test');
 const root = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const i18nSource = fs.readFileSync(path.join(root, 'data/i18n.js'), 'utf8');
+const positioning = {
+    ru: 'Product-minded Python-инженер по автоматизации и интеграциям',
+    en: 'Product-minded Python / Integration Engineer for automation and internal tools',
+};
 
 const expectedHero = {
     ru: {
-        'hero.eyebrow': 'Product Engineer · Python / Integrations · Москва · удалённо / гибрид',
+        'hero.eyebrow': positioning.ru,
         'hero.title': 'Превращаю сложные B2B‑процессы в работающие инструменты',
         'hero.summary': 'Проектирую внутренние продукты, автоматизацию и интеграции: от discovery и API до внедрения. Соединяю потребности пользователей, бизнес-контекст и инженерную реализацию.',
         'hero.availability': 'Открыт к новым продуктовым инженерным ролям и точечным консультациям.',
@@ -17,7 +21,7 @@ const expectedHero = {
         'hero.cta_secondary': 'Смотреть инженерные кейсы',
     },
     en: {
-        'hero.eyebrow': 'Product Engineer · Python / Integrations · Moscow · remote / hybrid',
+        'hero.eyebrow': positioning.en,
         'hero.title': 'I turn complex B2B processes into tools that work',
         'hero.summary': 'I design internal products, automation, and integrations from discovery and API design through rollout. I connect user needs, business context, and engineering implementation.',
         'hero.availability': 'Open to product engineering roles and focused consulting engagements.',
@@ -98,7 +102,7 @@ const localeSources = Object.fromEntries(['ru', 'en'].map((lang) => [lang, local
 
 function i18nDeclarations(source, key) {
     const escapedKey = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const pattern = new RegExp(`^\\s*['"]${escapedKey}['"]\\s*:\\s*(['"])((?:\\\\.|(?!\\1)[^\\\\\r\n])*)\\1\\s*,?\\s*$`, 'gm');
+    const pattern = new RegExp(`^\\s*(?:['"]${escapedKey}['"]|${escapedKey})\\s*:\\s*(['"])((?:\\\\.|(?!\\1)[^\\\\\r\n])*)\\1\\s*,?\\s*$`, 'gm');
     return [...source.matchAll(pattern)].map((match) => match[2]);
 }
 
@@ -180,16 +184,22 @@ test('hero CTAs point directly to secure Telegram and engineering cases', () => 
     assert.ok(secondary, 'missing #work secondary CTA inside #home');
 });
 
-test('default-page metadata matches the Russian hero without the old AI or sprint-first pitch', () => {
-    const expectedDescription = 'Product Engineer: внутренние продукты, автоматизация и интеграции от discovery и API до внедрения. Москва, удалённо / гибрид.';
+test('page titles and metadata use the exact approved RU and EN positioning', () => {
+    assert.equal(declaredI18nValue('ru', 'title'), `Сергей Блашкевич | ${positioning.ru}`);
+    assert.equal(declaredI18nValue('en', 'title'), `Sergei Blashkevich | ${positioning.en}`);
+    assert.equal(normalizeText(html.match(/<title>([\s\S]*?)<\/title>/i)?.[1] || ''), `Сергей Блашкевич | ${positioning.ru}`);
+
+    const expectedDescription = `${positioning.ru}: внутренние инструменты от discovery и API до внедрения. Москва, удалённо / гибрид.`;
     assert.equal(metaContent('name', 'description'), expectedDescription);
     assert.equal(metaContent('property', 'og:description'), expectedDescription);
     assert.equal(metaContent('name', 'twitter:description'), expectedDescription);
+    assert.equal(metaContent('property', 'og:title'), `Sergei Blashkevich | ${positioning.en}`);
+    assert.equal(metaContent('name', 'twitter:title'), `Sergei Blashkevich | ${positioning.en}`);
 
     const jsonLdSource = html.match(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/i)?.[1];
     assert.ok(jsonLdSource, 'missing JSON-LD Person metadata');
     const person = JSON.parse(jsonLdSource);
-    assert.equal(person.jobTitle, 'Product Engineer · Python / Integrations');
+    assert.equal(person.jobTitle, positioning.en);
     assert.equal(person.description, expectedDescription);
 
     const head = html.match(/<head>([\s\S]*?)<\/head>/i)?.[1] || '';

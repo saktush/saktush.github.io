@@ -1,7 +1,7 @@
 /* UI / chrome strings only. Repeating CV records live in data/cv.js. */
 window.I18N = {
     ru: {
-        title: 'Сергей Блашкевич | Product Engineer',
+        title: 'Сергей Блашкевич | Product-minded Python-инженер по автоматизации и интеграциям',
         'nav.brand': 'Сергей Блашкевич',
         'nav.projects': 'Лаборатория',
         'nav.work': 'Кейсы',
@@ -9,7 +9,7 @@ window.I18N = {
         'nav.experience': 'Опыт',
         'nav.contact': 'Контакты',
         'nav.game': 'Игра',
-        'hero.eyebrow': 'Product Engineer · Python / Integrations · Москва · удалённо / гибрид',
+        'hero.eyebrow': 'Product-minded Python-инженер по автоматизации и интеграциям',
         'hero.title': 'Превращаю сложные B2B‑процессы в работающие инструменты',
         'hero.summary': 'Проектирую внутренние продукты, автоматизацию и интеграции: от discovery и API до внедрения. Соединяю потребности пользователей, бизнес-контекст и инженерную реализацию.',
         'hero.availability': 'Открыт к новым продуктовым инженерным ролям и точечным консультациям.',
@@ -68,7 +68,7 @@ window.I18N = {
         toastCopied: 'Скопировано'
     },
     en: {
-        title: 'Sergei Blashkevich | Product Engineer',
+        title: 'Sergei Blashkevich | Product-minded Python / Integration Engineer for automation and internal tools',
         'nav.brand': 'Sergei Blashkevich',
         'nav.projects': 'Playground',
         'nav.work': 'Work',
@@ -76,7 +76,7 @@ window.I18N = {
         'nav.experience': 'Experience',
         'nav.contact': 'Contact',
         'nav.game': 'Game',
-        'hero.eyebrow': 'Product Engineer · Python / Integrations · Moscow · remote / hybrid',
+        'hero.eyebrow': 'Product-minded Python / Integration Engineer for automation and internal tools',
         'hero.title': 'I turn complex B2B processes into tools that work',
         'hero.summary': 'I design internal products, automation, and integrations from discovery and API design through rollout. I connect user needs, business context, and engineering implementation.',
         'hero.availability': 'Open to product engineering roles and focused consulting engagements.',

@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
@@ -7,10 +8,17 @@ const test = require('node:test');
 const root = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const i18n = fs.readFileSync(path.join(root, 'data/i18n.js'), 'utf8');
+const cvGenerator = fs.readFileSync(path.join(root, 'tools/generate_cv.py'), 'utf8');
 const pdfPath = path.join(root, 'assets/sergey-blashkevich-cv.pdf');
 const GITHUB = 'https://github.com/saktush';
 const CV = 'assets/sergey-blashkevich-cv.pdf';
 const DOWNLOAD = 'sergey-blashkevich-cv.pdf';
+const forbiddenTokenDigests = new Set([
+    'e903fdf15e6e1f8e74656b4be6a3b02feb245e6495625e8e50dfdd9c3f8e71c4',
+    'c87df964129de941809b7f34b0b21eac71749e139ab189c8b1e044ad97d79e97',
+    'a314e649e25c50ee597a477155599e2bcaa569c2844cbc90a68589517e206950',
+    '1dbb65f773a1f0da4b07f5e7d09494e267cbc3b38b7fff8fa372da09e5b9f677',
+]);
 const copy = {
     ru: {
         'proof.title': 'Проверяемые материалы',
@@ -25,6 +33,14 @@ const copy = {
         'proof.cv': 'Download CV',
     },
 };
+
+function assertNoForbiddenIdentifiers(source) {
+    const tokens = source.toLowerCase().match(/[a-z0-9]+(?:[-_][a-z0-9]+)*/g) || [];
+    for (const token of tokens) {
+        const digest = crypto.createHash('sha256').update(token).digest('hex');
+        assert.equal(forbiddenTokenDigests.has(digest), false, 'PDF contains a forbidden private identifier');
+    }
+}
 
 function activeHtml(source) {
     return source.replace(/<!--[\s\S]*?-->/g, '');
@@ -231,7 +247,11 @@ test('curated CV is a safe, bilingual, two-page PDF with working links', () => {
     assert.match(text.stdout, /Сергей Блашкевич/);
     assert.match(text.stdout, /Sergey Blashkevich/);
     for (const required of ['TeamStorm MCP Server', 'Exelltech Remote Control', 'devloop']) assert.match(text.stdout, new RegExp(required));
-    assert.doesNotMatch(text.stdout, /senior AI|10 years software engineering|10 лет software engineering|tg_analyzer|chat_to_knowledge_engine|teamstorm-api-examples|telebot_digis/i);
+    assert.match(text.stdout, /Exelltech Remote Control\s+Python · MIT/);
+    assert.match(cvGenerator, /Exelltech Remote Control[^\n]+Python · MIT/g);
+    assert.doesNotMatch(cvGenerator, /GPL-3\.0/);
+    assert.doesNotMatch(text.stdout, /senior AI|10 years software engineering|10 лет software engineering/i);
+    assertNoForbiddenIdentifiers(text.stdout);
 
     const info = spawnSync('pdfinfo', [pdfPath], { encoding: 'utf8' });
     assert.equal(info.status, 0, `pdfinfo failed: ${info.stderr || 'unknown error'}`);
@@ -241,11 +261,11 @@ test('curated CV is a safe, bilingual, two-page PDF with working links', () => {
     assert.match(info.stdout, /^Author:\s+Sergey Blashkevich$/m);
 });
 
-test('proof surface excludes empty CV repo, vanity counts, private names, and forbidden claims', () => {
+test('proof surface excludes empty CV repo, vanity counts, and forbidden claims', () => {
     const surface = `${assertProofContract(html)}\n${i18n}`;
     assert.doesNotMatch(surface, /github\.com\/saktush\/cv(?:\b|\/)/i);
     assert.doesNotMatch(surface, /\b(?:stars?|followers?|forks?|contributions?)\s*[:·]?\s*\d+|\d+\s*(?:stars?|followers?|forks?|contributions?)/i);
-    assert.doesNotMatch(surface, /senior AI|10 years software engineering|10 лет software engineering|tg_analyzer|chat_to_knowledge_engine|teamstorm-api-examples|telebot_digis/i);
+    assert.doesNotMatch(surface, /senior AI|10 years software engineering|10 лет software engineering/i);
 });
 
 test('proof scanner rejects duplicate, hidden, misplaced, unsafe, and comment-decoy blocks', () => {

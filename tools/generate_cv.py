@@ -58,7 +58,7 @@ CONTENT = {
         "education": "Звукорежиссура кино и телевидения, ГИТР · Python Developer, Skillbox · English B2",
         "projects": [
             ("TeamStorm MCP Server", "TypeScript · MIT", "Вклад в существующий open-source проект madebyearth: исправление авторизации / сети в upstream, затем расширение публичной версии, тесты, документация и эксплуатационные ограничения. Исходный автор — madebyearth.", "https://github.com/saktush/teamstorm-mcp-server"),
-            ("Exelltech Remote Control", "Python · GPL-3.0", "Код, документация и тесты для программного управления DSP-процессорами Exelltech.", "https://github.com/saktush/Exelltech_remote_control"),
+            ("Exelltech Remote Control", "Python · MIT", "Код, документация и тесты для программного управления DSP-процессорами Exelltech.", "https://github.com/saktush/Exelltech_remote_control"),
             ("devloop", "Python · MIT", "Token-safe автономный dev-loop: architect → developer → tester → reviewer → lead в изолированном git worktree.", "https://github.com/saktush/devloop"),
         ],
     },
@@ -90,7 +90,7 @@ CONTENT = {
         "education": "Film and TV Sound Engineering, GITR · Python Developer, Skillbox · English B2",
         "projects": [
             ("TeamStorm MCP Server", "TypeScript · MIT", "Contribution to madebyearth’s existing open-source project: upstream auth / network fix, then public-version extensions, tests, documentation, and operational controls. Original author: madebyearth.", "https://github.com/saktush/teamstorm-mcp-server"),
-            ("Exelltech Remote Control", "Python · GPL-3.0", "Code, documentation, and tests for programmatic control of Exelltech DSP processors.", "https://github.com/saktush/Exelltech_remote_control"),
+            ("Exelltech Remote Control", "Python · MIT", "Code, documentation, and tests for programmatic control of Exelltech DSP processors.", "https://github.com/saktush/Exelltech_remote_control"),
             ("devloop", "Python · MIT", "A token-safe autonomous dev loop driving architect → developer → tester → reviewer → lead in an isolated git worktree.", "https://github.com/saktush/devloop"),
         ],
     },
