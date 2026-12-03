@@ -44,7 +44,11 @@ function renderCases(lang) {
         const proof = c.proof.kind === 'public'
             ? `<a class="case-proof case-proof-public" href="${c.proof.href}" target="_blank" rel="noopener noreferrer">${c.proof.label[lang]} <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>`
             : `<span class="case-proof case-proof-private">${c.proof.label[lang]}</span>`;
+        const image = c.image
+            ? `<img class="case-image" src="${c.image}" width="960" height="640" alt="" loading="lazy" decoding="async">`
+            : '';
         return `<article class="case-card tile span-${span}" data-case-id="${c.id}">
+            ${image}
             <div class="case-meta">${meta}</div>
             <h3>${c.title[lang]}</h3>
             <dl class="case-evidence">

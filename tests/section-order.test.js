@@ -317,18 +317,17 @@ function staticStringValues(source) {
 const PUBLIC_CASE_URLS = [
     'https://github.com/saktush/teamstorm-api-examples',
     'https://github.com/saktush/teamstorm-mcp-server',
-    'https://github.com/saktush/Exelltech_remote_control',
 ];
 
 function assertCaseEvidenceContract(source) {
     const caseArray = arrayProperty(source, 'cases');
     const records = topLevelObjects(caseArray.source);
-    assert.equal(records.length, 8, 'exactly eight case records are required');
+    assert.equal(records.length, 6, 'exactly six case records are required');
 
     const ids = records.map((record) => staticStringProperty(record.source, 'id'));
     assert.equal(new Set(ids).size, ids.length, 'case ids must be stable and unique');
     assert.deepEqual(ids.slice(0, 2), ['teamstorm-api', 'marketing-webinar-bot']);
-    assert.ok(ids.indexOf('teamstorm-mcp') > ids.indexOf('dsp-remote-control'));
+    assert.ok(ids.indexOf('teamstorm-mcp') > ids.indexOf('knowledge-assistant'));
 
     const publicUrls = [];
     for (const record of records) {

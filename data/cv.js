@@ -46,6 +46,7 @@ window.CV = {
     cases: [
         {
             id: 'teamstorm-api',
+            image: 'assets/case-teamstorm-api.webp',
             tags: ['Python · REST API · Agent Skills'],
             title: {
                 ru: 'TeamStorm Public API: примеры и быстрый старт для интеграций',
@@ -72,6 +73,7 @@ window.CV = {
         },
         {
             id: 'marketing-webinar-bot',
+            image: 'assets/case-webinar-bot.webp',
             tags: ['Marketing Automation', 'Telegram · Webinars'],
             title: {
                 ru: 'Telegram-бот для продвижения вебинаров',
@@ -146,58 +148,6 @@ window.CV = {
                     ru: 'Приватный кейс · детали без закрытых данных',
                     en: 'Private case · details without confidential data'
                 }
-            }
-        },
-        {
-            id: 'tracker-export',
-            tags: ['Data Export', 'REST API · CSV · JSON'],
-            title: {
-                ru: 'Экспорт и нормализация данных из трекера',
-                en: 'Tracker data export and normalization'
-            },
-            desc: {
-                ru: 'Для аналитики и миграций требовалась согласованная выгрузка связанных сущностей трекера.',
-                en: 'Analytics and migrations required a consistent export of related tracker entities.'
-            },
-            contribution: {
-                ru: 'Спроектировал модели и экспортёры для задач, проектов, пользователей, трудозатрат и связей через REST API.',
-                en: 'Designed models and exporters for issues, projects, users, time entries, and relations over the REST API.'
-            },
-            result: {
-                ru: 'Слой экспорта формирует нормализованные CSV и JSON для последующей аналитики, отчётности или миграции.',
-                en: 'The export layer produces normalized CSV and JSON for downstream analysis, reporting, or migration.'
-            },
-            proof: {
-                kind: 'private',
-                label: {
-                    ru: 'Приватный кейс · детали без закрытых данных',
-                    en: 'Private case · details without confidential data'
-                }
-            }
-        },
-        {
-            id: 'dsp-remote-control',
-            tags: ['Hardware API', 'UDP · DSP · Python'],
-            title: {
-                ru: 'Инструменты удалённого управления DSP-процессорами',
-                en: 'Remote-control tooling for DSP processors'
-            },
-            desc: {
-                ru: 'Для Exelltech DSP ELT404/808/1616(D) требовались воспроизводимые примеры программного управления по протоколу устройства.',
-                en: 'Exelltech DSP ELT404/808/1616(D) needed reproducible examples of programmatic control over the device protocol.'
-            },
-            contribution: {
-                ru: 'В публичном репозитории реализовал UDP-подключение, ASCII-команды, модели Channel/Matrix/Processor, методы сцен, матрицы, усиления и управления, а также тесты и API-справочник.',
-                en: 'In the public repository, implemented UDP connectivity, the ASCII command set, Channel/Matrix/Processor models, scene, matrix, gain, and control methods, plus tests and API reference.'
-            },
-            result: {
-                ru: 'Публичная база знаний и примеры кода на Python позволяют изучить и проверить управление поддерживаемыми DSP-моделями.',
-                en: 'The public Python knowledge base and code samples make control of the supported DSP models inspectable and testable.'
-            },
-            proof: {
-                kind: 'public',
-                label: { ru: 'Публичный репозиторий', en: 'Public repository' },
-                href: 'https://github.com/saktush/Exelltech_remote_control'
             }
         },
         {
