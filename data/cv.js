@@ -45,30 +45,54 @@ window.CV = {
 
     cases: [
         {
-            id: 'teamstorm-mcp',
-            tags: ['Open Source Contribution', 'MCP · TeamStorm Public API · TypeScript'],
+            id: 'teamstorm-api',
+            tags: ['Python · REST API · Agent Skills'],
             title: {
-                ru: 'Вклад в TeamStorm MCP Server',
-                en: 'TeamStorm MCP Server contribution'
+                ru: 'TeamStorm Public API: примеры и быстрый старт для интеграций',
+                en: 'TeamStorm Public API examples and integration quickstart'
             },
             desc: {
-                ru: 'Существующему MCP-серверу с открытым исходным кодом для TeamStorm требовались исправления подключения и более широкое покрытие Public API.',
-                en: 'An existing open-source MCP server for TeamStorm needed connection fixes and broader Public API coverage.'
+                ru: 'Команде и клиентам нужен был рабочий старт для интеграций с TeamStorm: от первого запроса к API до повторно используемого сценария.',
+                en: 'The team and customers needed a working starting point for TeamStorm integrations, from the first API call to reusable automation.'
             },
             contribution: {
-                ru: 'Исправил авторизацию по токену и сетевую конфигурацию в upstream madebyearth/teamstorm-mcp-server (исходный автор — madebyearth), затем расширил публичную версию: Agile и спринты, документы, портфели, атрибуты, тесты и эксплуатационные ограничения.',
-                en: 'Contributed an auth/token/network fix to upstream madebyearth/teamstorm-mcp-server (original author: madebyearth), then extended the public version with Agile and sprints, documents, portfolios, attributes, tests, and operational controls.'
+                ru: 'Собрал типизированный Python-клиент, примеры автоматизации, быстрый старт и версионированный архив. Добавил готовый навык TeamStorm API для Codex, Claude Code и других инструментов с поддержкой Agent Skills.',
+                en: 'Built a typed Python client, runnable automation examples, a quickstart, and a versioned release archive. Added a reusable TeamStorm API skill for Codex, Claude Code, and other tools that support Agent Skills.'
             },
             result: {
-                ru: 'Публичный репозиторий на TypeScript содержит модульные и интеграционные тесты, типизированное форматирование, ограничения размера ответа и времени выполнения, телеметрию, документацию по развёртыванию и CI. MIT-лицензия и указание upstream-авторства сохранены.',
-                en: 'The public TypeScript repository contains unit and integration tests, typed formatting, response-size and deadline controls, telemetry, deployment docs, and CI. The MIT license and upstream credit are preserved.'
+                ru: 'Внутренняя команда и клиенты уже используют код из библиотеки в собственных интеграциях и автоматизациях.',
+                en: 'The internal team and customers already reuse code from the example library in their own integrations and automations.'
             },
             proof: {
                 kind: 'public',
-                label: { ru: 'Публичный репозиторий', en: 'Public repository' },
-                href: 'https://github.com/saktush/teamstorm-mcp-server'
+                label: { ru: 'Код, быстрый старт и навык', en: 'Code, quickstart, and skill' },
+                href: 'https://github.com/saktush/teamstorm-api-examples'
             },
             wide: true
+        },
+        {
+            id: 'marketing-webinar-bot',
+            tags: ['Marketing Automation', 'Telegram · Webinars'],
+            title: {
+                ru: 'Telegram-бот для продвижения вебинаров',
+                en: 'Telegram bot for webinar outreach'
+            },
+            desc: {
+                ru: 'Маркетинговой команде нужен был канал, в котором можно пригласить аудиторию на вебинар и сразу принять регистрацию.',
+                en: 'The marketing team needed one channel to invite its audience to webinars and let people register on the spot.'
+            },
+            contribution: {
+                ru: 'Собрал Telegram-бота с рассылками приглашений и регистрацией на вебинары прямо в чате.',
+                en: 'Built a Telegram bot that sends webinar invitations and lets people register in the chat.'
+            },
+            result: {
+                ru: 'Бот помог маркетингу вовлечь больше людей из аудитории компании и привлечь больше участников на мероприятия.',
+                en: 'The bot helped marketing engage more of the company’s audience and bring more people to its events.'
+            },
+            proof: {
+                kind: 'private',
+                label: { ru: 'Внутренний проект компании', en: 'Internal company project' }
+            }
         },
         {
             id: 'chat-analysis',
@@ -174,6 +198,31 @@ window.CV = {
                 kind: 'public',
                 label: { ru: 'Публичный репозиторий', en: 'Public repository' },
                 href: 'https://github.com/saktush/Exelltech_remote_control'
+            }
+        },
+        {
+            id: 'teamstorm-mcp',
+            tags: ['Open Source Contribution', 'MCP · TypeScript'],
+            title: {
+                ru: 'Инструменты MCP для TeamStorm',
+                en: 'MCP tooling for TeamStorm'
+            },
+            desc: {
+                ru: 'Существующему MCP-серверу TeamStorm требовалось надёжное подключение ассистентов и более широкое покрытие API.',
+                en: 'The existing TeamStorm MCP server needed reliable assistant connections and broader API coverage.'
+            },
+            contribution: {
+                ru: 'Внёс исправления авторизации и подключения в madebyearth/teamstorm-mcp-server (исходный автор — madebyearth). Расширил набор MCP-инструментов для спринтов, документов и портфелей.',
+                en: 'Contributed authentication and connection fixes to madebyearth/teamstorm-mcp-server (original author: madebyearth). Extended the MCP tools for sprints, documents, and portfolios.'
+            },
+            result: {
+                ru: 'Изменения доступны в публичном TypeScript-репозитории с тестами и инструкциями по развёртыванию.',
+                en: 'The changes are available in a public TypeScript repository with tests and deployment instructions.'
+            },
+            proof: {
+                kind: 'public',
+                label: { ru: 'Публичный репозиторий', en: 'Public repository' },
+                href: 'https://github.com/saktush/teamstorm-mcp-server'
             }
         },
         {

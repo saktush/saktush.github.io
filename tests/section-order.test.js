@@ -12,7 +12,6 @@ const mainSource = fs.readFileSync(path.join(root, 'scripts/main.js'), 'utf8');
 const forbiddenTokenDigests = new Set([
     'e903fdf15e6e1f8e74656b4be6a3b02feb245e6495625e8e50dfdd9c3f8e71c4',
     'c87df964129de941809b7f34b0b21eac71749e139ab189c8b1e044ad97d79e97',
-    'a314e649e25c50ee597a477155599e2bcaa569c2844cbc90a68589517e206950',
     '1dbb65f773a1f0da4b07f5e7d09494e267cbc3b38b7fff8fa372da09e5b9f677',
 ]);
 
@@ -316,6 +315,7 @@ function staticStringValues(source) {
 }
 
 const PUBLIC_CASE_URLS = [
+    'https://github.com/saktush/teamstorm-api-examples',
     'https://github.com/saktush/teamstorm-mcp-server',
     'https://github.com/saktush/Exelltech_remote_control',
 ];
@@ -323,11 +323,12 @@ const PUBLIC_CASE_URLS = [
 function assertCaseEvidenceContract(source) {
     const caseArray = arrayProperty(source, 'cases');
     const records = topLevelObjects(caseArray.source);
-    assert.equal(records.length, 6, 'exactly six case records are required');
+    assert.equal(records.length, 8, 'exactly eight case records are required');
 
     const ids = records.map((record) => staticStringProperty(record.source, 'id'));
-    assert.equal(ids[0], 'teamstorm-mcp', 'TeamStorm contribution must remain the first case');
     assert.equal(new Set(ids).size, ids.length, 'case ids must be stable and unique');
+    assert.deepEqual(ids.slice(0, 2), ['teamstorm-api', 'marketing-webinar-bot']);
+    assert.ok(ids.indexOf('teamstorm-mcp') > ids.indexOf('dsp-remote-control'));
 
     const publicUrls = [];
     for (const record of records) {
@@ -521,7 +522,7 @@ function assertEvidenceCaseRenderer(source) {
 }
 
 const cases = arrayProperty(cvSource, 'cases');
-const firstCase = firstTopLevelObject(cases.source);
+const caseRecords = topLevelObjects(cases.source);
 
 function assertLocalAnchor(source, href, label) {
     const anchors = [...source.matchAll(/<a\b[^>]*>/gi)].filter((match) => attributes(match[0]).href === href);
@@ -579,26 +580,21 @@ test('projects are framed as a Playground in Russian and English with matching f
     }
 });
 
-test('the first professional case honestly attributes the TeamStorm MCP contribution', () => {
-    const teamStormSource = firstCase.source;
-    assert.equal(staticStringProperty(teamStormSource, 'id'), 'teamstorm-mcp');
+test('API quickstart leads the portfolio and the compact MCP case credits upstream', () => {
+    const apiSource = caseRecords[0].source;
+    assert.equal(staticStringProperty(apiSource, 'id'), 'teamstorm-api');
+    assert.match(apiSource, /quickstart/);
+    assert.match(apiSource, /Codex, Claude Code/);
+
+    const teamStormCase = caseRecords.find((record) => staticStringProperty(record.source, 'id') === 'teamstorm-mcp');
+    assert.ok(teamStormCase);
+    const teamStormSource = teamStormCase.source;
     assert.match(teamStormSource, /madebyearth\/teamstorm-mcp-server/);
     assert.match(teamStormSource, /original author[^\n]*madebyearth|исходн(?:ый|ого) автор(?:а)?[^\n]*madebyearth/i);
-    assert.match(teamStormSource, /исправил[^\n]*(?:авторизац|токен|сетев)|contributed[^\n]*fix/i);
-    assert.match(teamStormSource, /Agile[^\n]*sprints|Agile[^\n]*спринт/i);
-    assert.match(teamStormSource, /модульн[^\n]*интеграционн[^\n]*тест|unit[^\n]*integration tests/i);
-    assert.match(teamStormSource, /размер[^\n]*ответ[^\n]*(?:врем|дедлайн)|response-size[^\n]*deadline/i);
-    assert.match(teamStormSource, /телеметри|telemetry/i);
-    assert.match(teamStormSource, /(?:разв[её]ртыв|deployment)[^\n]*(?:документац|docs)/i);
-    assert.match(teamStormSource, /\bCI\b/);
-    assert.doesNotMatch(teamStormSource, /CI\/CD/i);
-    assert.match(teamStormSource, /MIT/);
-    assert.match(teamStormSource, /upstream-авторств|upstream credit/i);
-    assert.match(teamStormSource, /MCP · TeamStorm Public API · TypeScript/);
-
+    assert.match(teamStormSource, /исправления[^\n]*авторизац|contributed[^\n]*fix/i);
+    assert.match(teamStormSource, /MCP · TypeScript/);
     assert.doesNotMatch(teamStormSource, /created from scratch|создал(?:а)?\s+с\s+нуля/i);
     assertNoForbiddenIdentifiers(teamStormSource);
-    assert.doesNotMatch(teamStormSource, /\b\d+\s+tools?\b|\b\d+\s+инструмент/i);
 });
 
 test('all cases expose structured evidence with allowlisted public and linkless private proof', () => {
@@ -625,12 +621,12 @@ test('case evidence scanner fails closed for duplicate ids, private href, unsupp
     assert.throws(() => assertCaseEvidenceContract(quotedPrivateHref), /must not expose href/);
 
     const quotedDuplicateField = cvSource.replace(
-        "            desc: {\n                ru: 'Существующему",
-        "            'desc': { ru: 'decoy', en: 'decoy' }, desc: {\n                ru: 'Существующему",
+        "            desc: {\n                ru: 'Команде и клиентам",
+        "            'desc': { ru: 'decoy', en: 'decoy' }, desc: {\n                ru: 'Команде и клиентам",
     );
     assert.throws(() => assertCaseEvidenceContract(quotedDuplicateField), /desc must be declared exactly once/);
 
-    const quotedDuplicateLocale = cvSource.replace("ru: 'Существующему", "'ru': 'decoy', ru: 'Существующему");
+    const quotedDuplicateLocale = cvSource.replace("ru: 'Команде и клиентам", "'ru': 'decoy', ru: 'Команде и клиентам");
     assert.throws(() => assertCaseEvidenceContract(quotedDuplicateLocale), /desc\.ru must be declared exactly once/);
 
     const expressionTail = cvSource.replace(

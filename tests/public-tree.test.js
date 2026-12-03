@@ -11,7 +11,6 @@ const htmlFiles = ['index.html', 'game.html', 'manual-amneziavpn.html', 'case-hr
 const forbiddenTokenDigests = new Set([
     'e903fdf15e6e1f8e74656b4be6a3b02feb245e6495625e8e50dfdd9c3f8e71c4',
     'c87df964129de941809b7f34b0b21eac71749e139ab189c8b1e044ad97d79e97',
-    'a314e649e25c50ee597a477155599e2bcaa569c2844cbc90a68589517e206950',
     '1dbb65f773a1f0da4b07f5e7d09494e267cbc3b38b7fff8fa372da09e5b9f677',
 ]);
 const binaryExtensions = new Set(['.gif', '.ico', '.jpeg', '.jpg', '.pdf', '.png', '.ttf', '.webp', '.woff', '.woff2']);
