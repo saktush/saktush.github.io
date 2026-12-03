@@ -572,6 +572,7 @@ section {
 .tile.span-3 { grid-column: span 3; }
 .tile.span-4 { grid-column: span 4; }
 .tile.span-5 { grid-column: span 5; }
+.tile.span-6 { grid-column: span 6; }
 .tile.span-7 { grid-column: span 7; }
 .tile.span-8 { grid-column: span 8; }
 .tile.span-12 { grid-column: span 12; }
@@ -632,7 +633,7 @@ section {
     margin-bottom: 16px;
 }
 
-@media screen and (min-width: 921px) {
+@media screen and (min-width: 1024px) {
     .case-card.span-12:has(> .case-image) {
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(0, 0.6fr);

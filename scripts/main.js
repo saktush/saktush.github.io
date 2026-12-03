@@ -6,9 +6,6 @@ const THEME_STORAGE_KEY = 'cv_theme';
 
 /* ---- dynamic rendering from data/cv.js ---- */
 
-// Span pattern for the cases bento (12-col grid); `wide` cases take a full row.
-const CASE_SPANS = [7, 5, 5, 7];
-
 function renderProjects(lang) {
     const grid = document.querySelector('.project-grid');
     if (!grid || !window.CV) return;
@@ -37,9 +34,8 @@ function renderCases(lang) {
     const labels = lang === 'en'
         ? { task: 'Context', contribution: 'My contribution', result: 'Result', proof: 'Proof' }
         : { task: 'Задача', contribution: 'Мой вклад', result: 'Результат', proof: 'Подтверждение' };
-    let standardCaseIndex = 0;
     grid.innerHTML = window.CV.cases.map((c) => {
-        const span = c.wide ? 12 : (CASE_SPANS[standardCaseIndex++ % CASE_SPANS.length] || 6);
+        const span = c.wide || c.image ? 12 : 6;
         const meta = c.tags.map((t) => `<span>${t}</span>`).join('');
         const proof = c.proof.kind === 'public'
             ? `<a class="case-proof case-proof-public" href="${c.proof.href}" target="_blank" rel="noopener noreferrer">${c.proof.label[lang]} <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>`

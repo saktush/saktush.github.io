@@ -73,7 +73,6 @@ window.CV = {
         },
         {
             id: 'marketing-webinar-bot',
-            image: 'assets/case-webinar-bot.webp',
             tags: ['Marketing Automation', 'Telegram · Webinars'],
             title: {
                 ru: 'Telegram-бот для продвижения вебинаров',
