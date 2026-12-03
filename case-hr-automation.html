@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>HR-автоматизация в n8n · Сергей Блашкевич</title>
+    <meta name="description" content="Как n8n превращает обычную HTML-таблицу HR в поздравления в Slack: рабочий календарь, группировка поводов, шаблоны и журнал доставки.">
+    <link rel="canonical" href="https://saktush.github.io/case-hr-automation.html">
+    <meta property="og:type" content="article">
+    <meta property="og:locale" content="ru_RU">
+    <meta property="og:url" content="https://saktush.github.io/case-hr-automation.html">
+    <meta property="og:title" content="HR-автоматизация в n8n · Сергей Блашкевич">
+    <meta property="og:description" content="Как n8n превращает обычную HTML-таблицу HR в поздравления в Slack: рабочий календарь, группировка поводов, шаблоны и журнал доставки.">
+    <meta property="og:image" content="https://saktush.github.io/assets/hr-automation-og.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="HR-автоматизация: от HTML-таблицы через n8n до Slack">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@600;700&display=swap">
+</head>
+<body class="hr-case-page">
+    <nav class="hr-case-nav container">
+        <a class="nav-link" href="index.html#work" data-hr-case="back">Все кейсы</a>
+        <div class="hr-case-settings" hidden>
+            <div class="nav-lang">
+                <button class="lang-toggle" type="button" data-lang="ru" aria-label="Русский">RU</button>
+                <button class="lang-toggle" type="button" data-lang="en" aria-label="English">EN</button>
+            </div>
+            <div class="nav-theme">
+                <button class="theme-toggle" type="button" data-theme="light" aria-label="Светлая тема" data-light-label>☀</button>
+                <button class="theme-toggle" type="button" data-theme="dark" aria-label="Тёмная тема" data-dark-label>☾</button>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <article class="container hr-case-article">
+            <header class="hr-case-header">
+                <p class="eyebrow" data-hr-case="kicker">Инженерный кейс · HR-автоматизация</p>
+                <h1 data-hr-case="title">Дни рождения и годовщины работы — автоматически в Slack</h1>
+                <p class="hr-case-lead" data-hr-case="lead">Я автоматизировал поздравления с днями рождения и годовщинами работы в Slack. HR продолжает вести свою таблицу в привычном формате. n8n берёт на себя сверку дат, подготовку сообщения и отправку.</p>
+                <p class="hr-case-status" data-hr-case="status">Запуск в рабочем канале · 30 ноября 2026</p>
+            </header>
+
+            <figure class="hr-case-flow" data-hr-diagram="runtime">
+                <figcaption data-hr-case="flowTitle">От HR-таблицы до сообщения</figcaption>
+                <p class="hr-case-diagram-summary" data-hr-case="flowSummary">HTML-таблица и рабочий календарь → выбор событий в n8n. Шаблоны и изображения → сборка сообщения → Slack. Подтверждение Slack сохраняется в журнале.</p>
+                <div class="hr-case-diagram" aria-hidden="true" hidden></div>
+            </figure>
+            <figure class="hr-case-screenshot">
+                <a href="assets/hr-slack-birthday.webp">
+                    <img src="assets/hr-slack-birthday.webp" width="997" height="395" loading="lazy"
+                         alt="Сообщение бота с поздравлением с днём рождения и открыткой" data-hr-alt="birthdayAlt">
+                </a>
+                <figcaption data-hr-case="birthdayShot">Поздравление с днём рождения из рабочего Slack-канала</figcaption>
+            </figure>
+
+            <figure class="hr-case-screenshot hr-case-screenshot-workflow">
+                <a href="assets/hr-n8n-overview.webp">
+                    <img src="assets/hr-n8n-overview.webp" width="860" height="696" loading="lazy"
+                         alt="Восемь цветных блоков n8n с комментариями и связями между этапами"
+                         data-hr-alt="overviewAlt">
+                </a>
+                <figcaption data-hr-case="overviewShot">Полный workflow в n8n: восемь этапов от запуска по расписанию до подтверждения доставки</figcaption>
+            </figure>
+
+            <section class="hr-case-section">
+                <h2 data-hr-case="contextTitle">Какую работу забрал бот</h2>
+                <p data-hr-case="context">Я подключил к n8n обычную таблицу на внутренней странице. Подойдёт таск-трекер, база знаний или HTML-экспорт из Word или Google Документов. При подключении источника сверяем заголовки колонок и форматы дат.</p>
+                <table class="hr-case-table">
+                    <caption data-hr-case="exampleTable">Пример HTML-таблицы с вымышленными данными</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col" data-hr-case="employee">Сотрудник</th>
+                            <th scope="col" data-hr-case="birthDate">День рождения</th>
+                            <th scope="col" data-hr-case="startDate">Дата найма</th>
+                            <th scope="col" data-hr-case="company">Компания</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td data-hr-case="exampleName1">Ирина Лескова</td>
+                            <td data-hr-case="exampleBirthday1">12 мая</td>
+                            <td><time datetime="2022-05-12">12.05.2022</time></td>
+                            <td>Atlas</td>
+                        </tr>
+                        <tr>
+                            <td data-hr-case="exampleName2">Максим Яровой</td>
+                            <td data-hr-case="exampleBirthday2">7 ноября</td>
+                            <td><time datetime="2024-03-04">04.03.2024</time></td>
+                            <td>Orion</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <ul class="hr-case-list">
+                    <li data-hr-case="sourceRead">Считывает имена и даты из HTML-таблицы.</li>
+                    <li data-hr-case="sourceEvaluate">Определяет, кого пора поздравить, с учётом рабочих дней.</li>
+                    <li data-hr-case="sourceSend">Подбирает согласованный текст и картинку и публикует в Slack.</li>
+                </ul>
+                <figure class="hr-case-screenshot hr-case-screenshot-workflow hr-case-screenshot-source">
+                    <a href="assets/hr-n8n-source.webp">
+                        <img src="assets/hr-n8n-source.webp" width="562" height="281" loading="lazy"
+                             alt="Три ноды n8n читают страницу, извлекают таблицу и выбирают события" data-hr-alt="sourceAlt">
+                    </a>
+                    <figcaption data-hr-case="sourceShot">n8n: чтение страницы, разбор таблицы и выбор событий</figcaption>
+                </figure>
+            </section>
+
+            <section class="hr-case-section">
+                <h2 data-hr-case="rulesTitle">Три правила, которые пришлось явно задать</h2>
+                <ol class="hr-case-rules">
+                    <li>
+                        <strong data-hr-case="calendarTitle">Сначала перенос, потом группировка</strong>
+                        <p data-hr-case="calendar">Повод с выходного переносится на следующий рабочий день. Если в понедельник тоже день рождения, бот объединит оба поздравления. Для годовщин публикуется отдельное сообщение.</p>
+                    </li>
+                    <li>
+                        <strong data-hr-case="mentionsTitle">Упоминание только при однозначном совпадении</strong>
+                        <p data-hr-case="mentions">Бот ставит тег Slack только при однозначном совпадении полного имени, в том числе с учётом транслитерации. В остальных случаях пишет имя из таблицы.</p>
+                    </li>
+                    <li>
+                        <strong data-hr-case="deliveryTitle">Повторный запуск проверяет журнал</strong>
+                        <p data-hr-case="delivery">n8n резервирует отправку и записывает подтверждение Slack. Если подтверждения нет, сначала проверяем канал, чтобы не отправить поздравление повторно.</p>
+                    </li>
+                </ol>
+                <figure class="hr-case-screenshot hr-case-screenshot-workflow">
+                    <a href="assets/hr-n8n-batching.webp">
+                        <img src="assets/hr-n8n-batching.webp" width="1126" height="281" loading="lazy"
+                             alt="Ноды n8n читают каталоги и историю и собирают группы сообщений" data-hr-alt="batchAlt">
+                    </a>
+                    <figcaption data-hr-case="batchShot">n8n: группировка событий, выбор шаблона и картинки</figcaption>
+                </figure>
+            </section>
+
+            <section class="hr-case-section">
+                <h2 data-hr-case="engineeringTitle">Где помог ИИ и зачем здесь n8n</h2>
+                <p data-hr-case="whyN8n">Каждое утро n8n использует код и согласованные шаблоны, без вызова языковой модели. История запусков помогает разобрать отправку, а каталог можно обновлять прямо в n8n.</p>
+                <figure class="hr-case-flow" data-hr-diagram="development">
+                    <figcaption data-hr-case="engineeringFlow">Как собирали автоматизацию</figcaption>
+                    <p class="hr-case-diagram-summary" data-hr-case="engineeringSummary">Я определил правила и сценарии. ИИ-агент помог собрать workflow и тесты. Я проверил результат в n8n и Slack.</p>
+                    <div class="hr-case-diagram" aria-hidden="true" hidden></div>
+                </figure>
+            </section>
+
+            <section class="hr-case-section">
+                <h2 data-hr-case="resultTitle">Что проверили перед запуском</h2>
+                <p data-hr-case="result">В тестовом канале проверили публикацию всех изображений и подстановку имён и стажа во всех шаблонах. После приёмки включили отправку в рабочий канал.</p>
+                <figure class="hr-case-screenshot">
+                    <a href="assets/hr-slack-anniversary.webp">
+                        <img src="assets/hr-slack-anniversary.webp" width="1280" height="525" loading="lazy"
+                             alt="Сообщение бота в Slack с поздравлением за два года работы и открыткой" data-hr-alt="anniversaryAlt">
+                    </a>
+                    <figcaption data-hr-case="anniversaryShot">Рабочая отправка на годовщину с указанием стажа</figcaption>
+                </figure>
+                <ul class="hr-case-facts">
+                    <li><strong>84</strong><span data-hr-case="templates">согласованных шаблона</span></li>
+                    <li><strong>15</strong><span data-hr-case="images">изображений в каталоге</span></li>
+                    <li><strong>20</strong><span data-hr-case="runs">запусков на приёмке</span></li>
+                </ul>
+                <a class="btn btn-primary" href="https://t.me/aktush" target="_blank" rel="noopener noreferrer" data-hr-case="contact">Обсудить автоматизацию в Telegram</a>
+            </section>
+        </article>
+    </main>
+
+    <script src="data/hr-case.js"></script>
+    <script src="scripts/hr-case.js"></script>
+    <script type="module" src="scripts/hr-case-diagrams.js"></script>
+</body>
+</html>

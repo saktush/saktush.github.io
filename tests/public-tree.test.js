@@ -7,7 +7,7 @@ const test = require('node:test');
 
 
 const root = path.resolve(__dirname, '..');
-const htmlFiles = ['index.html', 'game.html', 'manual-amneziavpn.html'];
+const htmlFiles = ['index.html', 'game.html', 'manual-amneziavpn.html', 'case-hr-automation.html'];
 const forbiddenTokenDigests = new Set([
     'e903fdf15e6e1f8e74656b4be6a3b02feb245e6495625e8e50dfdd9c3f8e71c4',
     'c87df964129de941809b7f34b0b21eac71749e139ab189c8b1e044ad97d79e97',
