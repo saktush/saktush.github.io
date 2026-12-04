@@ -2862,10 +2862,28 @@ section {
     margin: 24px 0 0;
 }
 
-.hr-case-screenshot a {
+.hr-case-image-trigger {
+    position: relative;
     display: block;
     width: fit-content;
     max-width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius);
+    background: transparent;
+    cursor: zoom-in;
+}
+
+.hr-case-image-trigger::after {
+    content: "⤢";
+    position: absolute;
+    inset: 8px 8px auto auto;
+    padding: 4px 9px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--paper);
+    color: var(--ink);
+    font: 700 1.125rem/1.2 var(--font);
 }
 
 .hr-case-screenshot img {
@@ -2891,13 +2909,113 @@ section {
     max-width: 640px;
 }
 
-.hr-case-screenshot-workflow a,
+.hr-case-screenshot-workflow .hr-case-image-trigger,
 .hr-case-screenshot-workflow img {
     width: 100%;
 }
 
 .hr-case-screenshot-workflow figcaption {
     text-align: center;
+}
+
+html:has(.hr-case-viewer[open]) {
+    overflow: hidden;
+}
+
+.hr-case-viewer {
+    width: min(1120px, calc(100% - 24px));
+    height: calc(100dvh - 24px);
+    max-width: none;
+    max-height: none;
+    margin: auto;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--paper);
+    color: var(--ink);
+}
+
+.hr-case-viewer:not([open]) {
+    display: none;
+}
+
+.hr-case-viewer::backdrop {
+    background: rgb(0 0 0 / 75%);
+}
+
+.hr-case-viewer-panel {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    height: 100%;
+}
+
+.hr-case-viewer-toolbar,
+.hr-case-viewer-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.hr-case-viewer-toolbar {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--line);
+}
+
+.hr-case-viewer-toolbar h2 {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.hr-case-viewer-controls button {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--soft);
+    color: var(--ink);
+    font: inherit;
+    cursor: pointer;
+}
+
+.hr-case-viewer-controls button[aria-disabled="true"] {
+    color: var(--muted);
+    cursor: default;
+}
+
+.hr-case-viewer-scale {
+    min-width: 4ch;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.hr-case-viewer-scroll {
+    container-type: size;
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: var(--soft);
+}
+
+.hr-case-viewer-scroll:focus-visible {
+    outline-offset: -3px;
+}
+
+.hr-case-viewer-image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: max-content;
+    min-width: 100%;
+    min-height: 100%;
+}
+
+.hr-case-viewer-image img {
+    display: block;
+    width: calc(min(var(--hr-image-width), 100cqw, 100cqh * var(--hr-image-ratio)) * var(--hr-image-zoom));
+    height: auto;
 }
 
 .hr-case-table {
@@ -2991,6 +3109,8 @@ section {
     .case-image,
     .hr-case-nav,
     .hr-case-diagram,
+    .hr-case-viewer,
+    .hr-case-image-trigger::after,
     .hr-case-section .btn,
     .system-visual,
     .hero-actions,

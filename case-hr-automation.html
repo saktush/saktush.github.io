@@ -49,19 +49,15 @@
                 <div class="hr-case-diagram" aria-hidden="true" hidden></div>
             </figure>
             <figure class="hr-case-screenshot">
-                <a href="assets/hr-slack-birthday.webp">
-                    <img src="assets/hr-slack-birthday.webp" width="997" height="395" loading="lazy"
-                         alt="Сообщение бота с поздравлением с днём рождения и открыткой" data-hr-alt="birthdayAlt">
-                </a>
+                <img src="assets/hr-slack-birthday.webp" width="997" height="395" loading="lazy"
+                     alt="Сообщение бота с поздравлением с днём рождения и открыткой" data-hr-alt="birthdayAlt">
                 <figcaption data-hr-case="birthdayShot">Поздравление с днём рождения из рабочего Slack-канала</figcaption>
             </figure>
 
             <figure class="hr-case-screenshot hr-case-screenshot-workflow">
-                <a href="assets/hr-n8n-overview.webp">
-                    <img src="assets/hr-n8n-overview.webp" width="860" height="696" loading="lazy"
-                         alt="Восемь цветных блоков n8n с комментариями и связями между этапами"
-                         data-hr-alt="overviewAlt">
-                </a>
+                <img src="assets/hr-n8n-overview.webp" width="860" height="696" loading="lazy"
+                     alt="Восемь цветных блоков n8n с комментариями и связями между этапами"
+                     data-hr-alt="overviewAlt">
                 <figcaption data-hr-case="overviewShot">Полный workflow в n8n: восемь этапов от запуска по расписанию до подтверждения доставки</figcaption>
             </figure>
 
@@ -99,10 +95,8 @@
                     <li data-hr-case="sourceSend">Подбирает согласованный текст и картинку и публикует в Slack.</li>
                 </ul>
                 <figure class="hr-case-screenshot hr-case-screenshot-workflow hr-case-screenshot-source">
-                    <a href="assets/hr-n8n-source.webp">
-                        <img src="assets/hr-n8n-source.webp" width="562" height="281" loading="lazy"
-                             alt="Три ноды n8n читают страницу, извлекают таблицу и выбирают события" data-hr-alt="sourceAlt">
-                    </a>
+                    <img src="assets/hr-n8n-source.webp" width="562" height="281" loading="lazy"
+                         alt="Три ноды n8n читают страницу, извлекают таблицу и выбирают события" data-hr-alt="sourceAlt">
                     <figcaption data-hr-case="sourceShot">n8n: чтение страницы, разбор таблицы и выбор событий</figcaption>
                 </figure>
             </section>
@@ -124,10 +118,8 @@
                     </li>
                 </ol>
                 <figure class="hr-case-screenshot hr-case-screenshot-workflow">
-                    <a href="assets/hr-n8n-batching.webp">
-                        <img src="assets/hr-n8n-batching.webp" width="1126" height="281" loading="lazy"
-                             alt="Ноды n8n читают каталоги и историю и собирают группы сообщений" data-hr-alt="batchAlt">
-                    </a>
+                    <img src="assets/hr-n8n-batching.webp" width="1126" height="281" loading="lazy"
+                         alt="Ноды n8n читают каталоги и историю и собирают группы сообщений" data-hr-alt="batchAlt">
                     <figcaption data-hr-case="batchShot">n8n: группировка событий, выбор шаблона и картинки</figcaption>
                 </figure>
             </section>
@@ -146,10 +138,8 @@
                 <h2 data-hr-case="resultTitle">Что проверили перед запуском</h2>
                 <p data-hr-case="result">В тестовом канале проверили публикацию всех изображений и подстановку имён и стажа во всех шаблонах. После приёмки включили отправку в рабочий канал.</p>
                 <figure class="hr-case-screenshot">
-                    <a href="assets/hr-slack-anniversary.webp">
-                        <img src="assets/hr-slack-anniversary.webp" width="1280" height="525" loading="lazy"
-                             alt="Сообщение бота в Slack с поздравлением за два года работы и открыткой" data-hr-alt="anniversaryAlt">
-                    </a>
+                    <img src="assets/hr-slack-anniversary.webp" width="1280" height="525" loading="lazy"
+                         alt="Сообщение бота в Slack с поздравлением за два года работы и открыткой" data-hr-alt="anniversaryAlt">
                     <figcaption data-hr-case="anniversaryShot">Рабочая отправка на годовщину с указанием стажа</figcaption>
                 </figure>
                 <ul class="hr-case-facts">
@@ -161,6 +151,23 @@
             </section>
         </article>
     </main>
+
+    <dialog class="hr-case-viewer" aria-labelledby="hr-case-viewer-title">
+        <div class="hr-case-viewer-panel">
+            <div class="hr-case-viewer-toolbar">
+                <h2 id="hr-case-viewer-title" data-hr-case="viewerTitle">Просмотр изображения</h2>
+                <div class="hr-case-viewer-controls">
+                    <button type="button" data-zoom="-1" aria-label="Уменьшить" aria-disabled="true">−</button>
+                    <output class="hr-case-viewer-scale">100%</output>
+                    <button type="button" data-zoom="1" aria-label="Увеличить">+</button>
+                    <button type="button" data-hr-case="viewerClose" autofocus>Закрыть</button>
+                </div>
+            </div>
+            <div class="hr-case-viewer-scroll" tabindex="0" role="region" aria-labelledby="hr-case-viewer-title">
+                <div class="hr-case-viewer-image"><img alt=""></div>
+            </div>
+        </div>
+    </dialog>
 
     <script src="data/hr-case.js"></script>
     <script src="scripts/hr-case.js"></script>

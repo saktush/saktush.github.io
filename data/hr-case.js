@@ -52,6 +52,11 @@ window.HR_CASE = {
         docTitle: "HR-автоматизация в n8n · Сергей Блашкевич",
         lightLabel: "Светлая тема",
         darkLabel: "Тёмная тема",
+        viewerTitle: "Просмотр изображения",
+        viewerOpen: "Открыть изображение",
+        viewerZoomOut: "Уменьшить",
+        viewerZoomIn: "Увеличить",
+        viewerClose: "Закрыть",
     },
     en: {
         back: "All cases",
@@ -105,5 +110,10 @@ window.HR_CASE = {
         docTitle: "HR automation with n8n · Sergei Blashkevich",
         lightLabel: "Light mode",
         darkLabel: "Dark mode",
+        viewerTitle: "Image preview",
+        viewerOpen: "Open image",
+        viewerZoomOut: "Zoom out",
+        viewerZoomIn: "Zoom in",
+        viewerClose: "Close",
     },
 };
